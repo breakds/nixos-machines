@@ -83,6 +83,11 @@ in {
       # outlives the SSH session of a turn only with lingering.
       users.users.${user}.linger = true;
 
+      # Benches run their stacks on ports they claim from this range
+      # (mecha docs/local-stack.md). Only malenia reaches the box, so Break
+      # views a stack through it: ssh -L PORT:10.56.2.2:PORT malenia.
+      networking.firewall.allowedTCPPortRanges = [{ from = 20000; to = 29999; }];
+
       # Break's ssh aliases for the fleet, from nixos-home. GitHub takes the
       # psynk key first, so git and Nix reach psynk-ai as break-yang.
       home-manager = {
@@ -161,6 +166,7 @@ in {
         azure-cli
         poppler-utils
         tiny-share
+        mailpit
         bat
         btop
       ];
