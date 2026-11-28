@@ -85,10 +85,11 @@ in {
       systems.oauth2.dccc-secret = {
         displayName = "dccc Secret grants";
         public = true;
-        # The host broker's review, and the personal box broker's.
+        # The host broker's review, and those of the boxes' brokers.
         originUrl = [
           "https://dccc.breakds.net/api/secret/callback"
           "https://dccc.breakds.net/api/secret/box/personal/callback"
+          "https://dccc.breakds.net/api/secret/box/lets-psynk/callback"
         ];
         originLanding = "https://dccc.breakds.net/secret-grants";
         scopeMaps.dccc-secret-approvers = [ "openid" ];

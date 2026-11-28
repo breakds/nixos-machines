@@ -9,6 +9,7 @@
     ./services/shepherd-fleet.nix
     ./services/dccc.nix
     ./services/personal-box
+    ./services/lets-psynk-box
   ];
 
   config = {

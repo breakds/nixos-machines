@@ -1,0 +1,161 @@
+{ config, pkgs, lib, home-manager, skillful, nixos-home, ... }:
+
+# A dccc box for psynk.ai workbenches: development and operations of opera,
+# coda, psynk-it, and the rest. Its first project directory is the psynk
+# mecha (github.com/break-yang/psynk-mecha), with the repos beside it in
+# ~/projects. It reaches the LAN and the internet as malenia does: coda's
+# operations log in to provider portals from here. dccc still keeps it out of
+# malenia, but for its API, and out of other boxes.
+
+let
+  name = "lets-psynk";
+  user = config.services.dccc.user;
+
+  # Its root and the workspaces of its workbenches live on the 4 TB NVMe,
+  # which also holds Rust targets of 400 GB and more (Break, 2026-11-28).
+  drive = "/home/breakds/dataset";
+  data = "${drive}/boxes/${name}";
+
+in {
+  services.dccc.boxes.${name} = {
+    hostAddress = "10.56.2.1";
+    localAddress = "10.56.2.2";
+  };
+
+  # The two directories the mounts below bind, made once the drive is there.
+  systemd.services."${name}-box-dirs" = {
+    unitConfig.RequiresMountsFor = [ drive ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      install -d -m 0755 -o root -g root ${data} ${data}/root
+      install -d -m 0755 -o ${user} -g ${config.users.users.${user}.group} ${data}/workspaces
+    '';
+  };
+
+  # container@NAME requires both mounts, so without the drive the box does
+  # not start, rather than fill malenia's root.
+  fileSystems."/var/lib/nixos-containers/${name}" = {
+    device = "${data}/root";
+    fsType = "none";
+    options = [ "bind" "nofail" "x-systemd.requires=${name}-box-dirs.service" ];
+    depends = [ drive ];
+  };
+  fileSystems."/var/lib/dccc/boxes/${name}" = {
+    device = "${data}/workspaces";
+    fsType = "none";
+    options = [ "bind" "nofail" "x-systemd.requires=${name}-box-dirs.service" ];
+    depends = [ drive ];
+  };
+
+  # All of malenia's cores; 72 GB of its 93 (Break, 2026-11-28).
+  systemd.services."container@${name}".serviceConfig.MemoryMax = "72G";
+
+  containers.${name} = {
+    # Break's inputs, the work loop's items, artifacts, and screenshots, at
+    # the same path as on the host (Break, 2026-11-28).
+    bindMounts."/home/${user}/syncthing/workspace" = {
+      hostPath = "/home/${user}/syncthing/workspace";
+      isReadOnly = false;
+    };
+
+    config = {
+      imports = [
+        ../../../../base/ssh-host-keys.nix
+        home-manager.nixosModules.home-manager
+        skillful.nixosModules.default
+        ../../../../modules/coding-agent
+      ];
+      nixpkgs.pkgs = pkgs;
+
+      nix.settings.experimental-features = [ "nix-command" "flakes" ];
+      programs.direnv.enable = true;
+
+      # Claude, Codex, and pi, with Break's global AGENTS.md. Break logs in to
+      # Claude and Codex once inside the box.
+      vital.coding-agent.shepherd.enable = false;
+
+      # A local stack or simulator a bench starts runs as a user unit, which
+      # outlives the SSH session of a turn only with lingering.
+      users.users.${user}.linger = true;
+
+      # Break's ssh aliases for the fleet, from nixos-home. GitHub takes the
+      # psynk key first, so git and Nix reach psynk-ai as break-yang.
+      home-manager = {
+        useGlobalPkgs = true;
+        useUserPackages = true;
+        users.${user} = {
+          imports = [ "${nixos-home}/by-user/breakds/ssh.nix" ];
+          home.stateVersion = "26.05";
+          programs.ssh.settings."github.com" = {
+            IdentityFile = "~/.ssh/breakds_psynk";
+            IdentitiesOnly = true;
+          };
+        };
+      };
+
+      programs.git = {
+        enable = true;
+        config = {
+          user.name = "Break Yang";
+          user.email = "breakds@psynk.ai";
+          pull.rebase = true;
+        };
+      };
+
+      # One PostgreSQL for every bench, as post-box was; it starts empty and
+      # benches create and drop their databases (Break, 2026-11-28).
+      services.postgresql = {
+        enable = true;
+        package = pkgs.postgresql_18;
+        ensureUsers = [{
+          name = user;
+          ensureClauses.superuser = true;
+        }];
+        authentication = lib.mkOverride 10 ''
+          local all all              peer
+          host  all all 127.0.0.1/32 trust
+          host  all all ::1/128      trust
+        '';
+      };
+
+      # The box's own secret broker, on psynk-pass (coda-pass's store,
+      # renamed). The host reviews its requests in Secret grants. Forgejo's ssh
+      # answers only on the LAN, so git.breakds.org goes to octavian there.
+      services.dccc.secrets = {
+        enable = true;
+        store = "ssh://forgejo@git.breakds.org/breakds/psynk-pass.git";
+      };
+      programs.ssh.extraConfig = ''
+        Host git.breakds.org
+          HostName 10.77.1.131
+          User forgejo
+      '';
+      programs.ssh.knownHosts."git.breakds.org" = {
+        hostNames = [ "git.breakds.org" "10.77.1.131" ];
+        publicKeyFile = ../../../../data/keys/octavian_host_ed25519.pub;
+      };
+
+      environment.systemPackages = with pkgs; [
+        git
+        gh
+        jq
+        ripgrep
+        fd
+        tmux
+        xh
+        curl
+        postgresql_18
+        chromium
+        muxwarden
+        awscli2
+        azure-cli
+        poppler-utils
+        bat
+        btop
+      ];
+    };
+  };
+}
