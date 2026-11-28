@@ -76,6 +76,8 @@ in {
       # Claude, Codex, and pi, with Break's global AGENTS.md. Break logs in to
       # Claude and Codex once inside the box.
       vital.coding-agent.shepherd.enable = false;
+      # Break reads a PR through pr-anatomy before he approves it.
+      programs.skillful.skills = [ "pr-anatomy" ];
 
       # A local stack or simulator a bench starts runs as a user unit, which
       # outlives the SSH session of a turn only with lingering.
@@ -93,6 +95,11 @@ in {
             IdentityFile = "~/.ssh/breakds_psynk";
             IdentitiesOnly = true;
           };
+          # `share put`, as on the host (nixos-machines modules/part.nix).
+          xdg.configFile."tiny-share/config.toml".text = ''
+            remote = "tinyshare@share.breakds.org"
+            base_url = "https://share.breakds.org"
+          '';
         };
       };
 
@@ -153,6 +160,7 @@ in {
         awscli2
         azure-cli
         poppler-utils
+        tiny-share
         bat
         btop
       ];
