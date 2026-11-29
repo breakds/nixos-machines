@@ -61,6 +61,12 @@ let
       passwordEnv = "FRIGATE_REOLINK_CATCAM_KITCHEN_PASSWORD";
       motionMasks = [ "0.27,0.02,0.70,0.02,0.70,0.09,0.27,0.09" ];
     };
+    catcam-study = e1Zoom // {
+      friendly_name = "catcam-study";
+      address = "10.77.104.20";
+      passwordEnv = "FRIGATE_REOLINK_CATCAM_STUDY_PASSWORD";
+      motionMasks = [ "0.27,0.02,0.70,0.02,0.70,0.09,0.27,0.09" ];
+    };
   };
 
   mkGo2rtcEnvironmentToken = name: "$" + "{${name}}";
@@ -125,7 +131,7 @@ let
 
   mkFrigateCamera = name: camera:
     let profile = getStreamProfile name camera;
-    in {
+    in lib.optionalAttrs (camera ? friendly_name) { inherit (camera) friendly_name; } // {
       ffmpeg.inputs = [
         {
           path = mkGo2rtcRtspUrl "${name}_sub";
