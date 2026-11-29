@@ -17,42 +17,49 @@ let
   coco80LabelMap =
     "${pkgs.frigate.src}/docker/main/rootfs/labelmap/coco-80.txt";
 
-  # Add future cameras here; stream and credential wiring is generated below.
-  cameras = {
-    catcam_living_room = {
-      address = "10.77.104.39";
-      username = "frigate";
-      passwordEnv = "FRIGATE_REOLINK_CATCAM_LIVING_ROOM_PASSWORD";
-      onvifPort = 8000;
+  e1Zoom = {
+    username = "frigate";
+    onvifPort = 8000;
 
-      # Change only this value to compare the camera's HTTP-FLV and RTSP
-      # implementations. Each profile records the matching endpoints and the
-      # actual resolution of its detection stream.
-      streamTransport = "rtsp";
-      streamProfiles = {
-        http-flv = {
-          main = "channel0_main.bcs";
-          sub = "channel0_ext.bcs";
-          detectResolution = {
-            width = 896;
-            height = 512;
-          };
-        };
-        rtsp = {
-          main = "Preview_01_main";
-          sub = "Preview_01_sub";
-          detectResolution = {
-            width = 640;
-            height = 360;
-          };
+    # Change only this value to compare the camera's HTTP-FLV and RTSP
+    # implementations. Each profile records the matching endpoints and the
+    # actual resolution of its detection stream.
+    streamTransport = "rtsp";
+    streamProfiles = {
+      http-flv = {
+        main = "channel0_main.bcs";
+        sub = "channel0_ext.bcs";
+        detectResolution = {
+          width = 896;
+          height = 512;
         };
       };
-      detectFps = 5;
+      rtsp = {
+        main = "Preview_01_main";
+        sub = "Preview_01_sub";
+        detectResolution = {
+          width = 640;
+          height = 360;
+        };
+      };
+    };
+    detectFps = 5;
 
-      # Mask only the camera-rendered timestamp. Its changing seconds were
-      # continuously creating motion regions across the top of the image.
+    recordingRetentionDays = 14;
+  };
+
+  # Add future cameras here; stream and credential wiring is generated below.
+  cameras = {
+    catcam_living_room = e1Zoom // {
+      address = "10.77.104.39";
+      passwordEnv = "FRIGATE_REOLINK_CATCAM_LIVING_ROOM_PASSWORD";
+      # Mask only the camera-rendered timestamp.
       motionMasks = [ "0.27,0.00,0.70,0.00,0.70,0.08,0.27,0.08" ];
-      recordingRetentionDays = 14;
+    };
+    catcam_kitchen = e1Zoom // {
+      address = "10.77.104.24";
+      passwordEnv = "FRIGATE_REOLINK_CATCAM_KITCHEN_PASSWORD";
+      motionMasks = [ ];
     };
   };
 
