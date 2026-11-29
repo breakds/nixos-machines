@@ -17,6 +17,10 @@ in {
     # HTTPS, for the microphone: https://dccc.breakds.net/.
     useACMEHost = "dccc.breakds.net";
 
+    # Every box asks the router, not what malenia had when the box started:
+    # none, if before its network was up (T77, 2026-11-29).
+    boxNameservers = [ "10.77.1.1" ];
+
     secrets = {
       enable = true;
       origin = "https://dccc.breakds.net";

@@ -69,11 +69,6 @@ in {
     nix.settings.experimental-features = [ "nix-command" "flakes" ];
     programs.direnv.enable = true;
 
-    # The router's DNS. The host's would be what it had when the box
-    # started: none, if before its network was up (T77, 2026-11-29).
-    networking.useHostResolvConf = false;
-    networking.nameservers = [ "10.77.1.1" ];
-
     # The box's own secret broker: personal secrets in personal-pass, kept
     # apart from malenia's dccc-pass; approved commands run here. The host
     # reviews its requests in Secret grants (dccc docs/plans/secret-broker.md).

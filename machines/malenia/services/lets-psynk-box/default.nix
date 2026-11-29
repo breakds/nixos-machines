@@ -74,11 +74,6 @@ in {
       nix.settings.experimental-features = [ "nix-command" "flakes" ];
       programs.direnv.enable = true;
 
-      # The router's DNS. The host's would be what it had when the box
-      # started: none, if before its network was up (T77, 2026-11-29).
-      networking.useHostResolvConf = false;
-      networking.nameservers = [ "10.77.1.1" ];
-
       # Claude, Codex, and pi, with Break's global AGENTS.md. Break logs in to
       # Claude and Codex once inside the box.
       vital.coding-agent.shepherd.enable = false;
