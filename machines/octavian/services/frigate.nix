@@ -59,7 +59,7 @@ let
     catcam_kitchen = e1Zoom // {
       address = "10.77.104.24";
       passwordEnv = "FRIGATE_REOLINK_CATCAM_KITCHEN_PASSWORD";
-      motionMasks = [ ];
+      motionMasks = [ "0.27,0.02,0.70,0.02,0.70,0.09,0.27,0.09" ];
     };
   };
 
