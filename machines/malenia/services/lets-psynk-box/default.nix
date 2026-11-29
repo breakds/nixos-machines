@@ -67,6 +67,7 @@ in {
         home-manager.nixosModules.home-manager
         skillful.nixosModules.default
         ../../../../modules/coding-agent
+        ../pi-basalt.nix
       ];
       nixpkgs.pkgs = pkgs;
 

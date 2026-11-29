@@ -22,37 +22,6 @@ let
   ];
   private = [ "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "100.64.0.0/10" "169.254.0.0/16" ];
 
-  # pi starts with basalt on lorian. pi writes settings.json, so the box
-  # copies it in once; models.json stays as declared.
-  piSettings = pkgs.writeText "pi-settings.json" (builtins.toJSON {
-    defaultProvider = "basalt@lorian";
-    defaultModel = "DeepSeek-V4.1-Flash-1017 UD-IQ2_XXS";
-    defaultThinkingLevel = "high";
-  });
-  piModels = pkgs.writeText "pi-models.json" (builtins.toJSON {
-    providers."basalt@lorian" = {
-      baseUrl = "http://10.77.1.128:11081/v1";
-      api = "openai-completions";
-      apiKey = "basalt";
-      compat = {
-        supportsDeveloperRole = false;
-        supportsStore = false;
-        maxTokensField = "max_tokens";
-        thinkingFormat = "openai";
-      };
-      models = [{
-        id = "DeepSeek-V4.1-Flash-1017 UD-IQ2_XXS";
-        name = "DeepSeek V4.1 Flash 1017 (Lorian Basalt)";
-        reasoning = true;
-        input = [ "text" ];
-        contextWindow = 524288;
-        maxTokens = 16384;
-        thinkingLevelMap = { off = "none"; minimal = "low"; };
-        cost = { input = 0; output = 0; cacheRead = 0; cacheWrite = 0; };
-      }];
-    };
-  });
-
   # pi skills, one directory each under ./skills, linked into the box.
   skills = builtins.attrNames (builtins.readDir ./skills);
 
@@ -94,7 +63,7 @@ in {
   };
 
   containers.${name}.config = {
-    imports = [ ../../../../base/ssh-host-keys.nix ];
+    imports = [ ../../../../base/ssh-host-keys.nix ../pi-basalt.nix ];
     nixpkgs.pkgs = pkgs;
 
     nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -152,10 +121,6 @@ in {
     ];
 
     systemd.tmpfiles.rules = [
-      "d ${home}/.pi 0755 ${user} ${group} -"
-      "d ${home}/.pi/agent 0755 ${user} ${group} -"
-      "C ${home}/.pi/agent/settings.json 0644 ${user} ${group} - ${piSettings}"
-      "L+ ${home}/.pi/agent/models.json - - - - ${piModels}"
       "d ${home}/.pi/agent/skills 0755 ${user} ${group} -"
       "d ${home}/.config 0755 ${user} ${group} -"
       "d ${home}/.config/kagi 0700 ${user} ${group} -"
