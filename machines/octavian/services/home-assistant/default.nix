@@ -59,11 +59,12 @@ let
     ];
 
 in {
+  networking.firewall.allowedTCPPorts = [ registry.port ];
+
   # NOTE: When starting a fresh instance, you will need to click "CREATE MY
   # SMART HOME" and set up your username and password.
   services.home-assistant = {
     enable = true;
-    openFirewall = true;
 
     config = {
       default_config = { };

@@ -23,7 +23,7 @@ in {
     enable = true;
     hydraURL = "https://${hydraInfo.domain}";
     notificationSender = "bds+hydra@breakds.org";
-    buildMachinesFiles = [];  # No external build machines other than octavian itself.
+    queueRunner.grpc.unixSocket = "/run/hydra-queue-runner-grpc.sock";
     useSubstitutes = true;
     port = hydraInfo.port;
     extraConfig = ''
@@ -31,6 +31,17 @@ in {
     '';
     logo = ../../../data/logos/hydra.png;
   };
+
+  # Octavian is the only Hydra builder. Keep its queue socket local.
+  services.hydra-builder = {
+    enable = true;
+    queueRunnerAddr = "unix://${config.services.hydra.queueRunner.grpc.unixSocket}";
+  };
+  systemd.sockets.hydra-queue-runner-grpc.socketConfig = {
+    SocketGroup = "hydra";
+    SocketMode = "0660";
+  };
+  systemd.services.hydra-builder.after = [ "hydra-queue-runner.service" ];
 
   networking.firewall.allowedTCPPorts = [ hydraInfo.port ];
 

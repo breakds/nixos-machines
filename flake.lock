@@ -646,11 +646,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1787959333,
-        "narHash": "sha256-cWhIiS6fcJArLkWPXd38+9h4kCoRtUIDt0xtNse7LNs=",
+        "lastModified": 1793399440,
+        "narHash": "sha256-Il0UO4xe9QBOVf7GFWab5Rv9PY0gjtfXj/KXM7EV0/k=",
         "owner": "breakds",
         "repo": "reading-desk",
-        "rev": "62813a637a6386226656b4e80519ca159571a87c",
+        "rev": "dd25fec9c10d0bd3876d2e5735cd69eb969dfb5d",
         "type": "github"
       },
       "original": {
