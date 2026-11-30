@@ -75,10 +75,6 @@ in {
           openssh.authorizedKeys.keyFiles = cfg.keyFiles;
         };
 
-        environment.systemPackages = with pkgs; [
-          postgresql_18
-        ];
-
         services.openssh = {
           enable = true;
           settings.PasswordAuthentication = false;
