@@ -7,7 +7,9 @@ in {
     nixpkgs.overlays = [
       (final: prev: {
         www-breakds-org =
-          inputs.www-breakds-org.defaultPackage."${final.stdenv.hostPlatform.system}";
+          inputs.www-breakds-org.defaultPackage."${final.stdenv.hostPlatform.system}".overrideAttrs {
+            env.SSL_CERT_FILE = "${final.cacert}/etc/ssl/certs/ca-bundle.crt";
+          };
       })
       inputs.game-solutions.overlays.kiseki
     ];

@@ -24,8 +24,8 @@
     nixos-home.inputs.nixpkgs.follows = "nixpkgs";
     nixos-home.inputs.home-manager.follows = "home-manager";
 
+    # The pinned Abridge templates build with the site's own Zola 0.22.1.
     www-breakds-org.url = "github:breakds/www.breakds.org";
-    www-breakds-org.inputs.nixpkgs.follows = "nixpkgs";
 
     ml-pkgs.url = "github:nixvital/ml-pkgs";
     ml-pkgs.inputs.nixpkgs.follows = "nixpkgs-unstable";
