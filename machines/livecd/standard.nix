@@ -14,7 +14,7 @@
       fd
       lsd
       bat
-      silver-searcher
+      silver-searcher-ng
       duf
       dust
       feh

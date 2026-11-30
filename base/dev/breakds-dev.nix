@@ -57,7 +57,7 @@ in {
         nixos-container
         ragenix
       ] ++ lib.optionals full [
-        silver-searcher
+        silver-searcher-ng
         cntr
         meld
         nixpkgs-review
