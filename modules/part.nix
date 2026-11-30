@@ -37,8 +37,12 @@
             ];
           };
           inherit (unstable)
-            claude-code-bin codex pi-coding-agent
+            claude-code-bin pi-coding-agent
             stt-server niri shepherd;
+          # 26.11 links these Rust dependencies against the system libraries.
+          codex = unstable.codex.overrideAttrs (old: {
+            buildInputs = old.buildInputs ++ (with unstable; [ aws-lc oniguruma sqlite zstd ]);
+          });
           home-assistant-custom-components = unstable.home-assistant-custom-components // {
             bambu_lab = final.home-assistant.python3Packages.callPackage
               ../nix/pkgs/bambu_lab/package.nix { };
