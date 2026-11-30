@@ -43,6 +43,8 @@
           codex = unstable.codex.overrideAttrs (old: {
             buildInputs = old.buildInputs ++ (with unstable; [ aws-lc oniguruma sqlite zstd ]);
           });
+          # nix-serve imports Nix::Config and Nix::Manifest, removed in Nix 2.35.
+          nix-serve = prev.nix-serve.override { nix = final.nixVersions.nix_2_34; };
           home-assistant-custom-components = unstable.home-assistant-custom-components // {
             bambu_lab = final.home-assistant.python3Packages.callPackage
               ../nix/pkgs/bambu_lab/package.nix { };
