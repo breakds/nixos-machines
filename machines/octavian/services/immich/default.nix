@@ -5,10 +5,6 @@ let registry = (import ../../../../data/service-registry.nix).immich;
 in {
   imports = [ ./oauth2.nix ];
 
-  # Preserve the deployed release during the kernel security update. Its
-  # known CVEs remain; remove this exception after the Immich 3 migration.
-  vital.insecurePackages = [ "immich-2.7.5" ];
-
   # Rebuild onnxruntime with CUDA so Immich's ML sidecar can use the Tesla T4.
   # Scoped to this module — does not flip nixpkgs.config.cudaSupport globally
   # (which would break packages like mxnet that mark cudaSupport as broken).
