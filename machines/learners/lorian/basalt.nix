@@ -37,6 +37,7 @@ in {
       HOME = "%S/basalt";
       XDG_CACHE_HOME = "%S/basalt/cache";
       CUDA_CACHE_PATH = "%S/basalt/cache/cuda";
+      LD_LIBRARY_PATH = "/run/opengl-driver/lib";
     };
     serviceConfig = {
       Type = "exec";
