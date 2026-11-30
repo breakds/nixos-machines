@@ -11,7 +11,7 @@ let
       gpu-mode = "peer";
       max-context = 524288;
       kv = "fp8";
-      parallel = 1;
+      parallel = 2;
       slot-full-context = true;
       vision = "off";
     }];
