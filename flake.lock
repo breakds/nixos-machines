@@ -554,15 +554,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795978564,
-        "narHash": "sha256-5f1SWQaG4+SbpCVJI6/VAt4JoUtK6EqOVH+0+TheKls=",
+        "lastModified": 1796064397,
+        "narHash": "sha256-iYwDxbl3IDzA1b6jdtj+OWtL14gAXpBPBJI+fQZQpmw=",
         "owner": "breakds",
         "repo": "nixos-home",
-        "rev": "333fcca1e1281afdf614df7c103465fd01adf9ee",
+        "rev": "7ecf80f513ecc188983ebfc2151ba2687e07875b",
         "type": "github"
       },
       "original": {
         "owner": "breakds",
+        "ref": "upgrade/nixos-26.11",
         "repo": "nixos-home",
         "type": "github"
       }
