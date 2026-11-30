@@ -1,11 +1,8 @@
 { inputs, ... }:
 
-let self = inputs.self;
-
-in {
+{
   imports = [
     ./extra-mounts/part.nix
-    ./security-patches/part.nix
   ];
 
   flake.nixosModules = {
@@ -13,7 +10,6 @@ in {
     vllm = import ./vllm;
 
     base-overlays = { config, lib, ... }: {
-      imports = [ self.nixosModules.security-patches ];
       config.nixpkgs.overlays = [
         inputs.muxwarden.overlays.default
         (final: prev: rec {
@@ -32,7 +28,6 @@ in {
               inputs.shepherd.overlays.default
             ] ++ [
               (import ../pkgs/cuda-13-overlay.nix)
-              self.overlays.security-patches
             ];
           };
           inherit (unstable)
