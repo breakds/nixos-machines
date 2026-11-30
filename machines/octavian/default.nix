@@ -138,7 +138,7 @@
     ];
 
     # Octavian is a headless home server — no desktop, boot to multi-user (tty).
-    # Keep NVIDIA enabled separately for CUDA (immich, ollama).
+    # Keep NVIDIA enabled separately for CUDA (Immich).
     vital.graphical = {
       enable = false;
       nvidia = {
@@ -204,7 +204,6 @@
       package = pkgs.postgresql_18;
     };
 
-    services.ollama.host = "0.0.0.0";
     nix = {
       settings = {
         max-jobs = lib.mkDefault 12;

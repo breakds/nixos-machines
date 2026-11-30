@@ -4,7 +4,6 @@ let self = inputs.self;
 
 in {
   imports = [
-    ./ollama/part.nix
     ./extra-mounts/part.nix
     ./security-patches/part.nix
   ];
@@ -37,13 +36,12 @@ in {
             ];
           };
           inherit (unstable)
-            claude-code-bin codex pi-coding-agent ollama
+            claude-code-bin codex pi-coding-agent
             stt-server niri shepherd;
           home-assistant-custom-components = unstable.home-assistant-custom-components // {
             bambu_lab = final.home-assistant.python3Packages.callPackage
               ../nix/pkgs/bambu_lab/package.nix { };
           };
-          ollama-cuda = unstable.ollama-cuda or prev.ollama-cuda;
           shuriken = final.callPackage ../pkgs/shuriken { };
           pass-fuzzel = final.callPackage ../pkgs/pass-fuzzel { };
           hunk = final.callPackage ../pkgs/hunk { };

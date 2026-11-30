@@ -1,6 +1,6 @@
 final: prev: {
   # Global CUDA toolkit switch. Affects every consumer that reads
-  # `pkgs.cudaPackages` from the unstable import (torch, ollama, etc).
+  # `pkgs.cudaPackages` from the unstable import (including torch).
   # 13.2 already ships nccl 2.28.7 with Blackwell sm_120 support, so the
   # manual nccl bump that was needed under CUDA 12.9 is gone.
   cudaPackages = prev.cudaPackages_13_2;

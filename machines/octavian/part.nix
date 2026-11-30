@@ -28,7 +28,6 @@ in {
       self.nixosModules.coding-agent
       self.nixosModules.first-party-software
 
-      self.nixosModules.ollama
       self.nixosModules.glance
       self.nixosModules.prometheus-exporters
 

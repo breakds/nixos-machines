@@ -171,7 +171,6 @@ in {
       "whisper"
       "elevenlabs"
       "piper"
-      "ollama"
       "go2rtc"
       "matter"
       "thread"
@@ -209,7 +208,6 @@ in {
         zigpy
         tinytuya
         elevenlabs
-        ollama
         aiohomekit
         ha-ffmpeg
         python-otbr-api

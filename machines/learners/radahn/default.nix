@@ -13,9 +13,6 @@
     boot.loader.efi.canTouchEfiVariables = true;
     boot.loader.efi.efiSysMountPoint = "/boot/efi";
 
-    # The LLM server
-    services.ollama.host = "0.0.0.0";
-
     networking = {
       hostName = "radahn";
       hostId = "1d53d1f2";

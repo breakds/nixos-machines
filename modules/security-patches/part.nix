@@ -58,7 +58,7 @@
     })) {
       # HTTPS clients only; build tools and libraries retain their compiler.
       inherit (prev) syncthing lego oauth2-proxy glance grafana forgejo-lts
-        prometheus go2rtc ollama ollama-cuda gh azure-storage-azcopy;
+        prometheus go2rtc gh azure-storage-azcopy;
 
       # Docker also pulls images through containerd and CLI plugins.
       inherit (prev) docker containerd docker-buildx docker-compose distribution;

@@ -38,7 +38,6 @@ in {
         self.nixosModules.graphical
         self.nixosModules.prometheus-exporters
         self.nixosModules.machine-learning
-        self.nixosModules.ollama
         self.nixosModules.tiny-share-client
         self.nixosModules.coding-agent
       ];
