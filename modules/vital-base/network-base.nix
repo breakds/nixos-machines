@@ -33,8 +33,10 @@
 
       # Whether to register mDNS address records for all local IP
       # addresses.
-      publish.enable = true;
-      publish.addresses = true;
+      settings.publish = {
+        disable-publishing = false;
+        publish-addresses = true;
+      };
     };
   };
 }
