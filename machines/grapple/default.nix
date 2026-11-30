@@ -14,9 +14,6 @@
     pkiBundle = "/var/lib/sbctl";
   };
 
-  # systemd discovers TPM2 tokens enrolled in the existing LUKS2 header.
-  boot.initrd.systemd.enable = true;
-
   # There is no swap configured for hibernation.
   services.logind.settings.Login.HandleLidSwitch = "suspend";
 
