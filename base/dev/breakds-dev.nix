@@ -77,6 +77,7 @@ in {
         pv # pipe viewer
         asciinema
         wireshark
+        sysdig
         duckdb
         websocat
         dmidecode
@@ -112,8 +113,25 @@ in {
         isWayland = isSway || isGdmWayland;
       in [ (if isWayland then pkgs.emacs-pgtk else pkgs.emacs) ]);
 
+    # Until nixpkgs#578004 lands, sign Sysdig's finished module for the 26.11 kernel.
+    boot.extraModulePackages = lib.optional full (
+      pkgs.runCommand "sysdig-signed-module" {
+        nativeBuildInputs = [ pkgs.buildPackages.kmodigest pkgs.buildPackages.xz ];
+      } ''
+        cd ${config.boot.kernelPackages.sysdig}
+        module=$(find lib/modules -type f \( -name scap.ko -o -name scap.ko.xz \))
+        target="$out/''${module%.xz}"
+        mkdir -p "$(dirname "$target")"
+        case "$module" in
+          *.xz) xz -dc "$module" > "$target" ;;
+          *) install -m 644 "$module" "$target" ;;
+        esac
+        kmodigest "$target"
+        test -s "$target.cer"
+      ''
+    );
+
     programs.nix-ld.enable = true;
-    programs.sysdig.enable = full;
     programs.zsh.enable = true;
 
     nix = {
