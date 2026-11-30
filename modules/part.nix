@@ -26,6 +26,12 @@
               inputs.stt-server.overlays.default
             ] ++ lib.optionals (config.vital.coding-agent.shepherd.enable or true) [
               inputs.shepherd.overlays.default
+              (final: prev: {
+                # The 26.11 Rust toolchain links rusqlite against system SQLite.
+                shepherd = prev.shepherd.overrideAttrs (old: {
+                  buildInputs = old.buildInputs ++ [ final.sqlite ];
+                });
+              })
             ] ++ [
               (import ../pkgs/cuda-13-overlay.nix)
             ];
