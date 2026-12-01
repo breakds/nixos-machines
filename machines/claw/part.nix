@@ -27,7 +27,6 @@ in {
       self.nixosModules.sunshine
       self.nixosModules.arduino
       self.nixosModules.maker      
-      self.nixosModules.post-box
 
       # Development Assistants
       self.nixosModules.coding-agent

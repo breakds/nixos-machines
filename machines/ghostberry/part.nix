@@ -20,7 +20,6 @@ in {
       self.nixosModules.niri
       self.nixosModules.localsend
       self.nixosModules.tiny-share-client
-      self.nixosModules.post-box
 
       # Development Assistants
       self.nixosModules.coding-agent

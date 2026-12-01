@@ -111,14 +111,6 @@
     };
     programs.ssh.startAgent = lib.mkForce false;
 
-    services.post-box = {
-      enable = true;
-      hostIp = "10.55.1.1";
-      localIp = "10.55.1.2";
-      user = "breakds";
-      keyFiles = [ ../../data/keys/breakds_malenia.pub ];
-    };
-
     programs.skillful.skills = [ "pr-anatomy" "cdp-test-companion" ];
 
     # +--------------------+
