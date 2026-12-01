@@ -563,7 +563,6 @@
       },
       "original": {
         "owner": "breakds",
-        "ref": "upgrade/nixos-26.11",
         "repo": "nixos-home",
         "type": "github"
       }
