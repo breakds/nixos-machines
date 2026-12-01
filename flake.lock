@@ -489,11 +489,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795778326,
-        "narHash": "sha256-o3OxsRuJ2yGGGYjWmc3DkjwRsTHk2CF63iXLbBt8AQo=",
+        "lastModified": 1796122865,
+        "narHash": "sha256-VVFb7f5IgYlEFnOi31jPTJTKNJ+0pRn7SLB7dNWEMnE=",
         "owner": "nixvital",
         "repo": "ml-pkgs",
-        "rev": "7714498192eb244180edc09171c017657c428cd9",
+        "rev": "ecc197aa424e23a875eeead1b65ca44b10c2322a",
         "type": "github"
       },
       "original": {
