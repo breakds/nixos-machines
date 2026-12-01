@@ -38,8 +38,6 @@ let clock = {
       sites = [
         { title = "SFTPGo"; url = "https://files.breakds.org/";
           icon = "https://files.breakds.org/static/favicon.png"; }
-        { title = "Blog"; url = "https://www.breakds.org/";
-          icon = "/assets/tech_blog.png"; }
         { title = "Docker"; url = "https://docker.breakds.org/";
           icon = "si:docker"; }
         { title = "Hydra"; url = "https://hydra.breakds.org/";
