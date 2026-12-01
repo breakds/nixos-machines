@@ -49,6 +49,12 @@ in {
     };
   };
 
+  # OIDC discovery reaches the local Kanidm through nginx at startup.
+  systemd.services.oauth2-proxy = {
+    after = [ "nginx.service" "kanidm.service" ];
+    serviceConfig.RestartSec = "10s";
+  };
+
   services.oauth2-proxy = {
     enable = true;
     provider = "oidc";
