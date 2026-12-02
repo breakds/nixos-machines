@@ -236,6 +236,9 @@ in {
     let reg = (import ../../../../data/service-registry.nix).matter-server;
     in {
       enable = true;
+      package = pkgs.python-matter-server.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./skip-unparseable-paa.patch ];
+      });
       port = reg.port;
       # Pins python-matter-server's link-local interface. CHIP's C++ layer
       # has its own primary-interface auto-detect that this flag does NOT
