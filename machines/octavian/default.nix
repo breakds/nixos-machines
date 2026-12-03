@@ -49,7 +49,7 @@
     services.openssh.settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
-      DenyUsers = [ "brent" "cassandra" "lhh" ];
+      DenyUsers = [ "brent" "lhh" ];
       # Public SSH serves Git only; shell accounts require LAN or Tailscale.
       AllowUsers = [
         "forgejo"
@@ -227,7 +227,7 @@
       tunnels = [{
         name = "work1";
         port = 23122;
-        authorizedKeyFiles = [ ../../data/keys/breakds_malenia.pub ];
+        authorizedKeyFiles = [ ../../data/keys/cassandra_zen.pub ../../data/keys/breakds_malenia.pub ];
       }];
     };
 
