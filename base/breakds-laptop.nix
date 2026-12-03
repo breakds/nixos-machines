@@ -95,6 +95,27 @@
     home-manager.users."breakds" = {
       home.bds.laptopXsession = true;
       home.bds.location = "valley";
+      systemd.user.services.laptop-chrome = {
+        Unit = {
+          Description = "Chrome for shared laptop tasks";
+          Requisite = [ "graphical-session.target" ];
+          After = [ "graphical-session.target" ];
+          PartOf = [ "graphical-session.target" ];
+        };
+        Service = {
+          Type = "exec";
+          UMask = "0077";
+          ExecStartPre = "${pkgs.coreutils}/bin/rm -f %h/.local/share/laptop-chrome/DevToolsActivePort";
+          ExecStart = lib.concatStringsSep " " [
+            "${pkgs.google-chrome}/bin/google-chrome-stable"
+            "--user-data-dir=%h/.local/share/laptop-chrome"
+            "--remote-debugging-address=127.0.0.1"
+            "--remote-debugging-port=0"
+            "--no-first-run"
+            "--no-default-browser-check"
+          ];
+        };
+      };
       programs.texlive = {
         enable = true;
         extraPackages = tpkgs: { inherit (tpkgs) scheme-full; };
