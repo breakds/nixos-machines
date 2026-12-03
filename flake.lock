@@ -399,11 +399,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1780596608,
-        "narHash": "sha256-+pY6ycxQxtN0NBeuZsl47wUqiqAosIFsapqqc3dfIbo=",
+        "lastModified": 1796332349,
+        "narHash": "sha256-Mr8wpRPJX+8NBoSDADagN6ryyp0C4P35Wq99RG7PMd4=",
         "ref": "refs/heads/main",
-        "rev": "985efdd2fdb62fff3ab2996769f3631d68961577",
-        "revCount": 16,
+        "rev": "2a499c0d1ff36d0a4bf111d3761d6788c3c4d10a",
+        "revCount": 17,
         "type": "git",
         "url": "ssh://git@github.com/breakds/glovebox"
       },
