@@ -3,6 +3,15 @@
 Solar and EV charging notes from 2026-11-01. Configuration lives in
 [default.nix](default.nix); the running instance is <https://hast.breakds.org>.
 
+## HTTP settings on a fresh install
+
+Home Assistant stores its HTTP settings under Settings → System → Network.
+On a fresh install, connect on the default port 8123 from Octavian, then
+set the listen address to `0.0.0.0` and the port to `7123`, as required
+by the service registry, nginx and the firewall. Enable forwarded headers
+and trust the three individual addresses `0.0.0.0/32`, `127.0.0.1/32` and
+`::1/128`. Restart Home Assistant and check <https://hast.breakds.org>.
+
 ## Hardware
 
 - EG4 FlexBOSS21 hybrid inverter, connected to an EG4 GridBOSS gateway.
