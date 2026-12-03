@@ -134,6 +134,25 @@ in {
         '';
       };
 
+      systemd.timers.ephemeralpg-cleanup = {
+        description = "Check for abandoned pg_tmp clusters";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnBootSec = "5min";
+          OnUnitInactiveSec = "30min";
+        };
+      };
+      systemd.services.ephemeralpg-cleanup = {
+        description = "Remove abandoned pg_tmp clusters";
+        path = [ pkgs.findutils pkgs.coreutils ];
+        serviceConfig = {
+          Type = "oneshot";
+          User = user;
+          WorkingDirectory = "/tmp";
+        };
+        script = builtins.readFile ./ephemeralpg-cleanup.sh;
+      };
+
       # The box's own secret broker, on psynk-pass (coda-pass's store,
       # renamed). The host reviews its requests in Secret grants. Forgejo's ssh
       # answers only on the LAN, so git.breakds.org goes to octavian there.
