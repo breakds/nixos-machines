@@ -95,7 +95,6 @@
         ./machines/brock/part.nix
         ./machines/pi/part.nix
         ./machines/livecd/part.nix
-        ./containers/part.nix
       ];
 
       # System agnostic attributes such as nixosModules and overlays.
