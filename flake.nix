@@ -74,7 +74,7 @@
 
       perSystem = { config, pkgs, lib, ... }: {
         # This enables running `nix fmt` over all the nix files.
-        formatter = pkgs.nixfmt-classic;
+        formatter = pkgs.nixfmt;
         packages = {
           shuriken = pkgs.callPackage ./pkgs/shuriken { };
         } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isx86_64 {
