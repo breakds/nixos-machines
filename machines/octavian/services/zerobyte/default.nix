@@ -21,8 +21,8 @@ in {
     ProtectHome = true;
     ReadOnlyPaths = [ exportDir ];
   };
-  # Pin the scheduler to the timezone used by Kanidm's daily export.
-  systemd.services.zerobyte.environment.TZ = "UTC";
+  # Kanidm schedules its 03:00 export in Octavian's local time.
+  systemd.services.zerobyte.environment.TZ = config.time.timeZone;
 
   # Kanidm's private database and sockets stay outside Zerobyte's permissions.
   systemd.tmpfiles.rules = [
@@ -49,7 +49,7 @@ in {
   systemd.timers.zerobyte-kanidm-export = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnCalendar = "*-*-* 03:15:00 UTC";
+      OnCalendar = "*-*-* 03:15:00 ${config.time.timeZone}";
       Persistent = true;
     };
   };
