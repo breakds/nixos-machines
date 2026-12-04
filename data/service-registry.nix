@@ -23,6 +23,8 @@ rec {
     };
   };
 
+  kener.port = 7460; # Malenia's LAN status page.
+
   grafana = {
     domain = "grafana.breakds.org";
     port = 5810;

@@ -8,6 +8,7 @@
     ../../modules/localsend.nix
     ./services/shepherd-fleet.nix
     ./services/dccc.nix
+    ./services/kener.nix
     ./services/personal-box
     ./services/lets-psynk-box
   ];
