@@ -207,9 +207,10 @@ rec {
     port = 7030;
   };
 
-  # `app` is the one to open in a browser. `runtime`, `gateway`, and `decree`
-  # are loopback-only. `webhook` serves only POST /decree, for the Index 01
-  # ring; octavian passes it on from `decreeDomain`.
+  # `app` is the one to open in a browser. `runtime`, `gateway`, and
+  # `channels` are loopback-only. `webhook` serves only the channels' pushes:
+  # POST /decree, for the Index 01 ring; octavian passes it on from
+  # `decreeDomain`.
   dccc = {
     decreeDomain = "decree.breakds.org";
     ports = {
@@ -218,7 +219,7 @@ rec {
       webhook = 7402;
       runtime = 7410;
       gateway = 7411;
-      decree = 7412;
+      channels = 7412;
     };
   };
 

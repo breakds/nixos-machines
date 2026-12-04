@@ -5,7 +5,7 @@ let info = (import ../../../data/service-registry.nix).dccc;
 in {
   # The one public route to dccc: the Index 01 ring's webhook, which the
   # Pebble app on the phone sends from anywhere. It goes over the home LAN to
-  # malenia's webhook origin, which serves only POST /decree, and dccc-decree
+  # malenia's webhook origin, which serves only POST /decree, and dccc-channels
   # refuses any request without the app's signature. dccc itself stays on the
   # home network.
   #
@@ -25,7 +25,7 @@ in {
         limit_except POST { deny all; }
         # A burst for the backlog the app retries when the phone is online again.
         limit_req zone=dccc_decree burst=20 nodelay;
-        # As much as dccc-decree takes; 5 minutes of the ring's audio is ~2 MB.
+        # As much as dccc-channels takes; 5 minutes of the ring's audio is ~2 MB.
         client_max_body_size 8m;
         # malenia's certificate is for dccc.breakds.net, a LAN address.
         proxy_ssl_server_name on;

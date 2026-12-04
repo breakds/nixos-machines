@@ -13,7 +13,7 @@ in {
     webhookPort = ports.webhook;
     runtimePort = ports.runtime;
     gatewayPort = ports.gateway;
-    decreePort = ports.decree;
+    channelsPort = ports.channels;
     # HTTPS, for the microphone: https://dccc.breakds.net/.
     useACMEHost = "dccc.breakds.net";
 
@@ -32,11 +32,12 @@ in {
       };
     };
 
-    # Recordings from the Index 01 ring, through decree.breakds.org on
-    # octavian. The secret is the one entered in the Pebble app.
-    decree = {
+    # dccc-channels. Its keys: ring-webhook, the Index 01 ring's webhook
+    # secret, as entered in the Pebble app; the channel ring names it. The
+    # ring's recordings come through decree.breakds.org on octavian.
+    channels = {
       enable = true;
-      secretFile = config.age.secrets.dccc-decree-secret.path;
+      keys.ring-webhook = config.age.secrets.dccc-decree-secret.path;
     };
   };
 
