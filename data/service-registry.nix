@@ -23,7 +23,10 @@ rec {
     };
   };
 
-  kener.port = 7460; # Malenia's LAN status page.
+  kener.ports = {
+    http = 7460; # LAN IPv4 and SSH-forwarded management.
+    https = 7461; # Read-only LAN dashboard.
+  };
 
   grafana = {
     domain = "grafana.breakds.org";

@@ -1,9 +1,14 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, ... }:
 
 let
-  port = (import ../../../data/service-registry.nix).kener.port;
+  ports = (import ../../../data/service-registry.nix).kener.ports;
   socket = "/run/kener/http.sock";
-  name = "homelab-status.local";
+  proxy = "http://unix:${socket}:";
+  lanOnly = ''
+    allow 127.0.0.1;
+    allow 10.77.1.0/24;
+    deny all;
+  '';
 in {
   age.secrets.kener-env.file = ../../../secrets/kener-env.age;
   services.kener = {
@@ -13,7 +18,7 @@ in {
       # Kener 4.1.10 passes PORT directly to Express and ignores HOST.
       PORT = socket;
       # Login and management forms are available through the SSH forward.
-      ORIGIN = "http://localhost:${toString port}";
+      ORIGIN = "http://localhost:${toString ports.http}";
       NODE_EXTRA_CA_CERTS = config.security.pki.caBundle;
     };
   };
@@ -29,29 +34,37 @@ in {
     UMask = lib.mkForce "0007";
   };
 
-  networking.firewall.interfaces.eno1.allowedTCPPorts = [ port ];
-  environment.etc."avahi/hosts".text = "10.77.1.185 ${name}\n";
-  systemd.services.avahi-daemon = {
-    reloadTriggers = [ config.environment.etc."avahi/hosts".source ];
-    serviceConfig.ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
-  };
-  services.nginx.virtualHosts."${name}" = {
-    listen = [ { addr = "0.0.0.0"; inherit port; } ];
+  networking.firewall.interfaces.eno1.allowedTCPPorts = [ ports.http ports.https ];
+  services.nginx.virtualHosts.kener = {
+    listen = [ { addr = "0.0.0.0"; port = ports.http; } ];
     serverAliases = [ "10.77.1.185" "localhost" ];
-    extraConfig = ''
-      allow 127.0.0.1;
-      allow 10.77.1.0/24;
-      deny all;
-    '';
-    locations."/" = {
-      proxyPass = "http://unix:${socket}:";
-    };
+    extraConfig = lanOnly;
+    locations."/".proxyPass = proxy;
     # Manage over SSH to localhost:7460. The LAN gets the status pages.
     locations."~ ^/(account|manage|api|ext)(/|$)" = {
-      proxyPass = "http://unix:${socket}:";
+      proxyPass = proxy;
       extraConfig = ''
         allow 127.0.0.1;
         deny all;
+      '';
+    };
+  };
+
+  # Reuse Malenia's LAN DNS record and certificate on a dedicated port.
+  # This public view never passes dccc cookies to Kener or sets site cookies.
+  services.nginx.virtualHosts.kener-status = {
+    serverName = "dccc.breakds.net";
+    listen = [ { addr = "0.0.0.0"; port = ports.https; ssl = true; } ];
+    onlySSL = true;
+    useACMEHost = "dccc.breakds.net";
+    extraConfig = lanOnly;
+    locations."~ ^/(account|manage|api|ext)(/|$)".return = "403";
+    locations."/" = {
+      proxyPass = proxy;
+      extraConfig = ''
+        limit_except GET { deny all; }
+        proxy_set_header Cookie "";
+        proxy_hide_header Set-Cookie;
       '';
     };
   };
