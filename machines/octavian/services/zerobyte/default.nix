@@ -1,0 +1,56 @@
+{ config, lib, pkgs, ... }:
+
+let
+  stageDir = "/run/zerobyte-kanidm";
+  exportDir = "${stageDir}/exports";
+in {
+  age.secrets.zerobyte-app-secret.file = ../../../../secrets/zerobyte-app-secret.age;
+
+  # Reach the admin UI with ssh -L 4096:127.0.0.1:4096 octavian.
+  services.zerobyte = {
+    enable = true;
+    appSecretFile = config.age.secrets.zerobyte-app-secret.path;
+    settings.BASE_URL = "http://localhost:4096";
+    extraPackages = [ ];
+  };
+
+  # Only the local directory backend is needed for this job.
+  systemd.services.zerobyte.serviceConfig = {
+    AmbientCapabilities = lib.mkForce [ "" ];
+    CapabilityBoundingSet = lib.mkForce [ "" ];
+    ProtectHome = true;
+    ReadOnlyPaths = [ exportDir ];
+  };
+  # Pin the scheduler to the timezone used by Kanidm's daily export.
+  systemd.services.zerobyte.environment.TZ = "UTC";
+
+  # Kanidm's private database and sockets stay outside Zerobyte's permissions.
+  systemd.tmpfiles.rules = [
+    "d ${stageDir} 0750 kanidm zerobyte -"
+    "d ${exportDir} 0750 kanidm zerobyte -"
+  ];
+  systemd.services.zerobyte-kanidm-export = {
+    description = "Stage the latest completed Kanidm export for Zerobyte";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "systemd-tmpfiles-setup.service" ];
+    unitConfig.RequiresMountsFor = "/var/lib/kanidm/backups";
+    serviceConfig = {
+      Type = "oneshot";
+      User = "kanidm";
+      Group = "zerobyte";
+      UMask = "0027";
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      NoNewPrivileges = true;
+      ReadWritePaths = [ stageDir ];
+      ExecStart = "${pkgs.python3}/bin/python3 ${./stage-export.py} /var/lib/kanidm/backups ${exportDir}";
+    };
+  };
+  systemd.timers.zerobyte-kanidm-export = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "*-*-* 03:15:00 UTC";
+      Persistent = true;
+    };
+  };
+}

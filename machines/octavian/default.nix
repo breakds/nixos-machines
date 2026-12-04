@@ -35,6 +35,7 @@
     ./services/iventoy.nix
     ./services/forgejo
     ./services/kanidm.nix
+    ./services/zerobyte
     ./services/gate.nix
     ./services/dccc-decree.nix
     ../../base/vpn.nix

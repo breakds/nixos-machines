@@ -9,6 +9,7 @@ in {
   "kanidm-oauth-forgejo.age".publicKeys = [ breakdsMalenia octavian ];
   "kanidm-oauth-immich.age".publicKeys = [ breakdsMalenia octavian ];
   "kanidm-oauth-gate.age".publicKeys = [ breakdsMalenia octavian ];
+  "zerobyte-app-secret.age".publicKeys = [ breakdsMalenia octavian ];
   "gate-cookie-secret.age".publicKeys = [ breakdsMalenia octavian ];
   "grafana-secret-key.age".publicKeys = [ breakdsMalenia octavian ];
   # CLOUDFLARE_EMAIL=... and CLOUDFLARE_API_KEY=..., for ACME DNS challenges.
