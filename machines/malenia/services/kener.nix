@@ -1,8 +1,9 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   port = (import ../../../data/service-registry.nix).kener.port;
   socket = "/run/kener/http.sock";
+  name = "homelab-status.local";
 in {
   age.secrets.kener-env.file = ../../../secrets/kener-env.age;
   services.kener = {
@@ -11,8 +12,8 @@ in {
     settings = {
       # Kener 4.1.10 passes PORT directly to Express and ignores HOST.
       PORT = socket;
-      PROTOCOL_HEADER = "x-forwarded-proto";
-      HOST_HEADER = "x-forwarded-host";
+      # Login and management forms are available through the SSH forward.
+      ORIGIN = "http://localhost:${toString port}";
       NODE_EXTRA_CA_CERTS = config.security.pki.caBundle;
     };
   };
@@ -29,7 +30,12 @@ in {
   };
 
   networking.firewall.interfaces.eno1.allowedTCPPorts = [ port ];
-  services.nginx.virtualHosts."malenia.local" = {
+  environment.etc."avahi/hosts".text = "10.77.1.185 ${name}\n";
+  systemd.services.avahi-daemon = {
+    reloadTriggers = [ config.environment.etc."avahi/hosts".source ];
+    serviceConfig.ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
+  };
+  services.nginx.virtualHosts."${name}" = {
     listen = [ { addr = "0.0.0.0"; inherit port; } ];
     serverAliases = [ "10.77.1.185" "localhost" ];
     extraConfig = ''
@@ -39,10 +45,6 @@ in {
     '';
     locations."/" = {
       proxyPass = "http://unix:${socket}:";
-      extraConfig = ''
-        proxy_set_header X-Forwarded-Host $http_host;
-        proxy_set_header X-Forwarded-Proto $scheme;
-      '';
     };
     # Manage over SSH to localhost:7460. The LAN gets the status pages.
     locations."~ ^/(account|manage|api|ext)(/|$)" = {
@@ -50,8 +52,6 @@ in {
       extraConfig = ''
         allow 127.0.0.1;
         deny all;
-        proxy_set_header X-Forwarded-Host $http_host;
-        proxy_set_header X-Forwarded-Proto $scheme;
       '';
     };
   };
