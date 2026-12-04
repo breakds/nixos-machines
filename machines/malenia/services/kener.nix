@@ -11,6 +11,10 @@ let
   '';
 in {
   age.secrets.kener-env.file = ../../../secrets/kener-env.age;
+  age.secrets.kener-r2-proxy = {
+    file = ../../../secrets/kener-r2-proxy.age;
+    owner = config.services.nginx.user;
+  };
   services.kener = {
     enable = true;
     environmentFile = config.age.secrets.kener-env.path;
@@ -58,6 +62,18 @@ in {
     onlySSL = true;
     useACMEHost = "dccc.breakds.net";
     extraConfig = lanOnly;
+    # Only Octavian can report a completed copy. Keep the Kener key on Malenia.
+    locations."= /hooks/kanidm-r2".extraConfig = ''
+      allow 10.77.1.131;
+      deny all;
+      limit_except POST { deny all; }
+      access_log off;
+      error_log /dev/null;
+      proxy_pass_request_headers off;
+      proxy_pass_request_body off;
+      proxy_set_header Content-Length "";
+      include ${config.age.secrets.kener-r2-proxy.path};
+    '';
     locations."~ ^/(account|manage|api|ext)(/|$)".return = "403";
     locations."/" = {
       proxyPass = proxy;

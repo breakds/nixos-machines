@@ -9,6 +9,7 @@ in {
   "kanidm-oauth-forgejo.age".publicKeys = [ breakdsMalenia octavian ];
   "kanidm-oauth-immich.age".publicKeys = [ breakdsMalenia octavian ];
   "kanidm-oauth-gate.age".publicKeys = [ breakdsMalenia octavian ];
+  "kener-r2-proxy.age".publicKeys = [ breakdsMalenia malenia ];
   "kener-env.age".publicKeys = [ breakdsMalenia malenia ];
   "zerobyte-app-secret.age".publicKeys = [ breakdsMalenia octavian ];
   "gate-cookie-secret.age".publicKeys = [ breakdsMalenia octavian ];

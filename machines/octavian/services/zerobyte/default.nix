@@ -10,6 +10,7 @@ in {
   services.zerobyte = {
     enable = true;
     appSecretFile = config.age.secrets.zerobyte-app-secret.path;
+    settings.WEBHOOK_ALLOWED_ORIGINS = "https://dccc.breakds.net:${toString (import ../../../../data/service-registry.nix).kener.ports.https}";
     settings.BASE_URL = "http://localhost:4096";
     extraPackages = [ ];
   };
