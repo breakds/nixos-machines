@@ -34,6 +34,7 @@
     users.users.nixbuilder.openssh.authorizedKeys.keyFiles = [
       ../../data/keys/homelab_malenia_pq.pub
       ../../data/keys/nixbuilder_claw_pq.pub
+      ../../data/keys/nixbuilder_grapple_pq.pub
     ];
 
     boot.loader.systemd-boot.enable = true;

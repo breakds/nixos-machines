@@ -81,6 +81,7 @@
     users.users.nixbuilder.openssh.authorizedKeys.keyFiles = [
       ../../data/keys/homelab_malenia_pq.pub
       ../../data/keys/nixbuilder_claw_pq.pub
+      ../../data/keys/nixbuilder_grapple_pq.pub
       ../../data/keys/nixbuilder_lorian_pq.pub
     ];
 

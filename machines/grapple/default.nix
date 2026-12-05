@@ -5,8 +5,10 @@
 
   networking.hostName = "grapple";
 
-  # Remove this override after setting up /root/.ssh/nixbuilder_malenia.
-  vital.distributed-build.builders = lib.mkForce [ ];
+  vital.distributed-build = {
+    builders = lib.mkForce [ "octavian" "malenia" ];
+    sshKey = "/root/.k/nixbuilder";
+  };
 
   boot.loader.systemd-boot.enable = false;
   boot.lanzaboote = {
