@@ -9,6 +9,8 @@
   networking.hostName = "claw";
   networking.hostId = "8d3da45b";
 
+  vital.distributed-build.sshKey = "/root/.k/nixbuilder";
+
   users.users.breakds.openssh.authorizedKeys.keyFiles = [ ../../data/keys/homelab_malenia_pq.pub ];
 
   hardware.graphics.enable32Bit = false;

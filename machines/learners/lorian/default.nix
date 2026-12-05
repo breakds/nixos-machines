@@ -13,6 +13,8 @@
   ];
 
   config = {
+    vital.distributed-build.sshKey = "/root/.k/nixbuilder";
+
     vital.coding-agent = {
       enabledAgents = [ ];
       shepherd.enable = false;

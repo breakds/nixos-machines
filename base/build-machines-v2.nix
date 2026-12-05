@@ -7,6 +7,7 @@ let cfg = config.vital.distributed-build;
 
     selectedCaches = builtins.map (name: cache-registry.${name}) cfg.caches;
     selectedBuilders = builtins.map (name: builder-registry.${name}) cfg.builders;
+    homelabBuilders = lib.filter (b: b.location == "homelab" && (b.sshUser or "nixbuilder") == "nixbuilder" && !(b ? sshKey)) selectedBuilders;
 
 in {
   options.vital.distributed-build = with lib; {
@@ -33,6 +34,12 @@ in {
         Directory containing private SSH keys used by the Nix daemon to connect
         to remote builders.
       '';
+    };
+
+    sshKey = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "Dedicated identity path for this submitter's homelab builders.";
     };
   };
 
@@ -67,14 +74,34 @@ in {
           systems = [ "x86_64-linux" "aarch64-linux" ];
           supportedFeatures = [ "kvm" "nixos-test" "big-parallel" "benchmark" ];
           sshUser = if builtins.hasAttr "sshUser" x then x.sshUser else "nixbuilder";
-          sshKey = let keyFile = if builtins.hasAttr "sshKey" x then x.sshKey else "nixbuilder_malenia";
-                   in "${cfg.sshKeyDir}/${keyFile}";
+          sshKey = if cfg.sshKey != null && builtins.elem x homelabBuilders then cfg.sshKey
+                   else "${cfg.sshKeyDir}/${x.sshKey or "nixbuilder_malenia"}";
           publicHostKey = if builtins.hasAttr "publicHostKey" x then x.publicHostKey else null;
         }) selectedBuilders;
         extraOptions = ''
           builders-use-substitutes = true
         '';
       };
+    })
+
+    (lib.mkIf (cfg.sshKey != null && homelabBuilders != []) {
+      # Nix supplies -i and the host pin. Root's interactive config can add
+      # personal IdentityFiles, which would let a failed rotation go unnoticed.
+      systemd.services.nix-daemon.environment.NIX_SSHOPTS = "-F /etc/nix/builder-ssh.conf";
+      environment.etc."nix/builder-ssh.conf".text = ''
+        Match user nixbuilder host ${lib.concatStringsSep "," (lib.unique (map (b: b.hostName) homelabBuilders))}
+          Tag homelab-builder
+          ControlPath none
+          IdentitiesOnly yes
+          IdentityAgent none
+          IdentityFile none
+          BatchMode yes
+          StrictHostKeyChecking yes
+        Match !tagged homelab-builder
+          Include /root/.ssh/config
+        Host *
+          Include /etc/ssh/ssh_config
+      '';
     })
 
     # If the machine is a builder (the hostname is in the builder reigstry),
