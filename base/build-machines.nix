@@ -79,9 +79,7 @@ in {
         users.nixbuilder = {
           createHome = false;
           isSystemUser = true;
-          openssh.authorizedKeys.keyFiles = [ ../data/keys/breakds_malenia.pub ]
-            ++ lib.optional (builder-registry.${config.networking.hostName}.location == "office")
-              ../data/keys/nixbuilder_malenia.pub;
+          openssh.authorizedKeys.keyFiles = [ ../data/keys/breakds_malenia.pub ];
           useDefaultShell = true;
           group = "nixbuilder";
         };
