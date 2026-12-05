@@ -67,14 +67,18 @@
     users.users."breakds" = {
       openssh.authorizedKeys.keyFiles = [
         ../../data/keys/breakds_malenia.pub
+        ../../data/keys/homelab_malenia_pq.pub
       ];
     };
 
     users.users."root" = {
       openssh.authorizedKeys.keyFiles = [
         ../../data/keys/breakds_malenia.pub
+        ../../data/keys/homelab_malenia_pq.pub
       ];
     };
+
+    users.users.nixbuilder.openssh.authorizedKeys.keyFiles = [ ../../data/keys/homelab_malenia_pq.pub ];
 
     # Bootloader.
     boot.loader.systemd-boot.enable = true;

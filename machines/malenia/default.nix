@@ -19,6 +19,7 @@
     users.users."breakds" = {
       openssh.authorizedKeys.keyFiles = [
         ../../data/keys/breakds_malenia.pub
+        ../../data/keys/homelab_malenia_pq.pub
         ../../data/keys/one_time_20260910.pub
       ];
     };
@@ -26,8 +27,11 @@
     users.users."root" = {
       openssh.authorizedKeys.keyFiles = [
         ../../data/keys/breakds_malenia.pub
+        ../../data/keys/homelab_malenia_pq.pub
       ];
     };
+
+    users.users.nixbuilder.openssh.authorizedKeys.keyFiles = [ ../../data/keys/homelab_malenia_pq.pub ];
 
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;

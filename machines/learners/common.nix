@@ -11,6 +11,7 @@
     users.users."breakds" = {
       openssh.authorizedKeys.keyFiles = [
         ../../data/keys/breakds_malenia.pub
+        ../../data/keys/homelab_malenia_pq.pub
       ];
     };
 
