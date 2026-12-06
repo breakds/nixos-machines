@@ -35,9 +35,12 @@ in {
     # dccc-channels. Its keys: ring-webhook, the Index 01 ring's webhook
     # secret, as entered in the Pebble app; the channel ring names it. The
     # ring's recordings come through decree.breakds.org on octavian.
+    # psynk-gmail, the Gmail key of breakds@psynk.ai; the channel psynk-mail
+    # names it.
     channels = {
       enable = true;
       keys.ring-webhook = config.age.secrets.dccc-decree-secret.path;
+      keys.psynk-gmail = config.age.secrets.dccc-psynk-gmail.path;
     };
   };
 
@@ -61,6 +64,7 @@ in {
 
   # Read by systemd as root (LoadCredential), so root may own it.
   config.age.secrets.dccc-decree-secret.file = ../../../secrets/dccc-decree-secret.age;
+  config.age.secrets.dccc-psynk-gmail.file = ../../../secrets/dccc-psynk-gmail.age;
 
   # As home.breakds.net on octavian: a Cloudflare DNS challenge, for a name
   # that points at malenia's LAN address (DNS only, not proxied).
