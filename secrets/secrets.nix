@@ -27,4 +27,7 @@ in {
   # psynk-mail's Gmail key: Google's authorized_user JSON (OAuth client
   # dccc-channels in project dccc-channels) for breakds@psynk.ai.
   "dccc-psynk-gmail.age".publicKeys = [ breakdsPq maleniaPq ];
+  # personal-mail's Gmail key: Google's authorized_user JSON (OAuth client
+  # dccc-channels in breakds@gmail.com's project dccc-channels-516917).
+  "dccc-personal-gmail.age".publicKeys = [ breakdsPq maleniaPq ];
 }
