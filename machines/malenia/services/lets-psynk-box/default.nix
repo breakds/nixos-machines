@@ -20,6 +20,9 @@ in {
   services.dccc.boxes.${name} = {
     hostAddress = "10.56.2.1";
     localAddress = "10.56.2.2";
+    # Its workspaces hold PHI: files 600, directories 700 (psynk data.md;
+    # Break, 2026-12-05, T103).
+    umask = "077";
   };
 
   # The two directories the mounts below bind, made once the drive is there.
