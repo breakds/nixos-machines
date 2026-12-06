@@ -1,12 +1,11 @@
 { writeShellApplication
 , pass
 , fuzzel
-, ydotool
+, wtype
 , wl-clipboard
 , findutils
 , gnused
 , coreutils
-, gnugrep
 }:
 
 writeShellApplication {
@@ -14,12 +13,11 @@ writeShellApplication {
   runtimeInputs = [
     (pass.withExtensions (exts: [ exts.pass-otp ]))
     fuzzel
-    ydotool
+    wtype
     wl-clipboard
     findutils
     gnused
     coreutils
-    gnugrep
   ];
   text = builtins.readFile ./pass-fuzzel.sh;
 }

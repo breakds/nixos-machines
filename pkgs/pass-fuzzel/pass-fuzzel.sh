@@ -13,14 +13,14 @@ entry=$(
 decrypted=$(pass show "$entry") || exit 1
 
 # --- Step 3: Parse fields ---
-password=$(echo "$decrypted" | head -n1)
+password=${decrypted%%$'\n'*}
 
 # Username is the last component of the entry path
 username=$(basename "$entry")
 
 # Check if OTP is available
 has_otp=false
-if echo "$decrypted" | grep -q 'otpauth://'; then
+if [[ $decrypted == *otpauth://* ]]; then
   has_otp=true
 fi
 
@@ -40,13 +40,14 @@ action=$(
 # --- Step 5: Execute action ---
 case "$action" in
   "type user")
-    ydotool type -- "$username"
+    printf '%s' "$username" | wtype -
     ;;
   "type pass")
-    ydotool type -- "$password"
+    printf '%s' "$password" | wtype -
     ;;
   "type otp")
-    ydotool type -- "$(pass otp "$entry")"
+    otp=$(pass otp "$entry")
+    printf '%s' "$otp" | wtype -
     ;;
   "copy pass")
     printf '%s' "$password" | wl-copy
