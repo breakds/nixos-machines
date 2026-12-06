@@ -2,6 +2,11 @@ let
   breakdsMalenia = builtins.readFile ../data/keys/breakds_malenia.pub;
   octavian = builtins.readFile ../data/keys/octavian_host_ed25519.pub;
   malenia = builtins.readFile ../data/keys/malenia_host_ed25519.pub;
+  # Post-quantum (ML-KEM hybrid) age keys. age will not mix them with the
+  # ssh keys above in one file, so each file switches whole (T104).
+  breakdsPq = builtins.readFile ../data/keys/agenix_breakds_malenia.pub;
+  octavianPq = builtins.readFile ../data/keys/octavian_host_age_pq.pub;
+  maleniaPq = builtins.readFile ../data/keys/malenia_host_age_pq.pub;
 in {
   "frigate-camera-passwords.age".publicKeys = [ breakdsMalenia octavian ];
   "kanidm-oauth-grafana.age".publicKeys = [ breakdsMalenia octavian ];
@@ -14,8 +19,9 @@ in {
   "zerobyte-app-secret.age".publicKeys = [ breakdsMalenia octavian ];
   "gate-cookie-secret.age".publicKeys = [ breakdsMalenia octavian ];
   "grafana-secret-key.age".publicKeys = [ breakdsMalenia octavian ];
-  # CLOUDFLARE_EMAIL=... and CLOUDFLARE_API_KEY=..., for ACME DNS challenges.
-  "cloudflare-env.age".publicKeys = [ breakdsMalenia octavian malenia ];
+  # CF_DNS_API_TOKEN=..., for ACME DNS challenges: a token with DNS edit and
+  # zone read on breakds.net only.
+  "cloudflare-env.age".publicKeys = [ breakdsPq octavianPq maleniaPq ];
   # The Index 01 ring's webhook signing secret, as entered in the Pebble app.
   "dccc-decree-secret.age".publicKeys = [ breakdsMalenia malenia ];
 }

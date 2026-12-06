@@ -37,6 +37,13 @@
       ../../data/keys/nixbuilder_grapple_pq.pub
     ];
 
+    # The post-quantum age key, made by hand once (T104). The ssh host key
+    # stays until every secret has switched to post-quantum recipients.
+    age.identityPaths = [
+      "/etc/ssh/ssh_host_ed25519_key"
+      "/var/lib/age/host-pq.key"
+    ];
+
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;
     boot.loader.efi.efiSysMountPoint = "/boot/efi";

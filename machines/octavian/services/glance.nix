@@ -10,11 +10,7 @@ in {
     "${registry.domain}" = {
       dnsProvider = "cloudflare";
       group = config.services.nginx.group;
-      # What is in the files?
-      #
-      # CLOUDFLARE_EMAIL=...
-      # CLOUDFLARE_API_KEY=...
-      environmentFile = "/home/breakds/certs/cloudflare.env";
+      environmentFile = config.age.secrets.cloudflare-env.path;
     };
   };
 

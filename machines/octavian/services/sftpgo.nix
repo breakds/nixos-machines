@@ -156,7 +156,7 @@ in {
   security.acme.certs."${info.adminDomain}" = {
     dnsProvider = "cloudflare";
     group = config.services.nginx.group;
-    environmentFile = "/home/breakds/certs/cloudflare.env";
+    environmentFile = config.age.secrets.cloudflare-env.path;
   };
   services.nginx.virtualHosts."${info.adminDomain}" = {
     forceSSL = true;

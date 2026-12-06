@@ -55,7 +55,7 @@ in {
         # Nix specific
         nix-index
         nixos-container
-        ragenix
+        agenix
       ] ++ lib.optionals full [
         silver-searcher-ng
         cntr

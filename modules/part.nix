@@ -39,6 +39,9 @@
           inherit (unstable)
             pi-coding-agent
             stt-server niri shepherd;
+          # The flake's agenix, on the same age as the hosts' agenix module.
+          # ragenix cannot encrypt to post-quantum (age1pq1) recipients (T104).
+          agenix = inputs.agenix.packages.${final.stdenv.hostPlatform.system}.default;
           # Packaged here to follow upstream releases faster than nixpkgs.
           claude-code-bin = unstable.callPackage ../nix/pkgs/claude-code-bin/package.nix { };
           codex = unstable.callPackage ../nix/pkgs/codex/package.nix { };

@@ -47,6 +47,17 @@
     vital.coding-agent.enabledAgents = [ "pi" ];
     vital.development.profile = "light";
 
+    # The post-quantum age key, made by hand once (T104). The ssh host key
+    # stays until every secret has switched to post-quantum recipients.
+    age.identityPaths = [
+      "/etc/ssh/ssh_host_ed25519_key"
+      "/var/lib/age/host-pq.key"
+    ];
+
+    # CF_DNS_API_TOKEN for the ACME DNS challenge of the LAN-only names
+    # (glance, sftpgo admin). Read by systemd as root, so root may own it.
+    age.secrets.cloudflare-env.file = ../../secrets/cloudflare-env.age;
+
     services.openssh.settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
