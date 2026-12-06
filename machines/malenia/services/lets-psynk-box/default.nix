@@ -92,18 +92,18 @@ in {
       # views a stack through it: ssh -L PORT:10.56.2.2:PORT malenia.
       networking.firewall.allowedTCPPortRanges = [{ from = 20000; to = 29999; }];
 
-      # Break's ssh aliases for the fleet, from nixos-home. GitHub takes the
-      # psynk key first, so git and Nix reach psynk-ai as break-yang.
+      # Break's ssh aliases for the fleet, and the forge keys, from nixos-home.
+      # The box holds only ~/.k/github_psynk: psynk-ai and break-yang repos
+      # work over SSH, other GitHub repos do not (T102).
       home-manager = {
         useGlobalPkgs = true;
         useUserPackages = true;
         users.${user} = {
-          imports = [ "${nixos-home}/by-user/breakds/ssh.nix" ];
+          imports = [
+            "${nixos-home}/by-user/breakds/ssh.nix"
+            "${nixos-home}/by-user/breakds/forges.nix"
+          ];
           home.stateVersion = "26.05";
-          programs.ssh.settings."github.com" = {
-            IdentityFile = "~/.ssh/breakds_psynk";
-            IdentitiesOnly = true;
-          };
           # `share put`, as on the host (nixos-machines modules/part.nix).
           xdg.configFile."tiny-share/config.toml".text = ''
             remote = "tinyshare@share.breakds.org"
