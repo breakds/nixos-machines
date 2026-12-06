@@ -17,7 +17,6 @@ in {
       self.nixosModules.builder-cache-valley
       self.nixosModules.iphone-connect
       self.nixosModules.machine-learning
-      self.nixosModules.flatpak
       self.nixosModules.prometheus-exporters
       self.nixosModules.tiny-share-client
 

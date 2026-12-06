@@ -19,7 +19,6 @@ in {
       self.nixosModules.graphical
       self.nixosModules.iphone-connect
       self.nixosModules.niri
-      self.nixosModules.flatpak
       self.nixosModules.localsend
       self.nixosModules.tiny-share-client
       self.nixosModules.builder-cache-valley
