@@ -23,7 +23,7 @@ in {
   # zone read on breakds.net only.
   "cloudflare-env.age".publicKeys = [ breakdsPq octavianPq maleniaPq ];
   # The Index 01 ring's webhook signing secret, as entered in the Pebble app.
-  "dccc-decree-secret.age".publicKeys = [ breakdsMalenia malenia ];
+  "dccc-decree-secret.age".publicKeys = [ breakdsPq maleniaPq ];
   # psynk-mail's Gmail key: Google's authorized_user JSON (OAuth client
   # dccc-channels in project dccc-channels) for breakds@psynk.ai.
   "dccc-psynk-gmail.age".publicKeys = [ breakdsPq maleniaPq ];
