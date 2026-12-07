@@ -9,11 +9,11 @@ let
   maleniaPq = builtins.readFile ../data/keys/malenia_host_age_pq.pub;
 in {
   "frigate-camera-passwords.age".publicKeys = [ breakdsMalenia octavian ];
-  "kanidm-oauth-grafana.age".publicKeys = [ breakdsMalenia octavian ];
-  "kanidm-oauth-sftpgo.age".publicKeys = [ breakdsMalenia octavian ];
-  "kanidm-oauth-forgejo.age".publicKeys = [ breakdsMalenia octavian ];
+  "kanidm-oauth-grafana.age".publicKeys = [ breakdsPq octavianPq ];
+  "kanidm-oauth-sftpgo.age".publicKeys = [ breakdsPq octavianPq ];
+  "kanidm-oauth-forgejo.age".publicKeys = [ breakdsPq octavianPq ];
   "kanidm-oauth-immich.age".publicKeys = [ breakdsMalenia octavian ];
-  "kanidm-oauth-gate.age".publicKeys = [ breakdsMalenia octavian ];
+  "kanidm-oauth-gate.age".publicKeys = [ breakdsPq octavianPq ];
   "kener-r2-proxy.age".publicKeys = [ breakdsMalenia malenia ];
   "kener-env.age".publicKeys = [ breakdsMalenia malenia ];
   "zerobyte-app-secret.age".publicKeys = [ breakdsMalenia octavian ];
