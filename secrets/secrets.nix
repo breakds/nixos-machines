@@ -12,7 +12,7 @@ in {
   "kanidm-oauth-grafana.age".publicKeys = [ breakdsPq octavianPq ];
   "kanidm-oauth-sftpgo.age".publicKeys = [ breakdsPq octavianPq ];
   "kanidm-oauth-forgejo.age".publicKeys = [ breakdsPq octavianPq ];
-  "kanidm-oauth-immich.age".publicKeys = [ breakdsMalenia octavian ];
+  "kanidm-oauth-immich.age".publicKeys = [ breakdsPq octavianPq ];
   "kanidm-oauth-gate.age".publicKeys = [ breakdsPq octavianPq ];
   "kener-r2-proxy.age".publicKeys = [ breakdsMalenia malenia ];
   "kener-env.age".publicKeys = [ breakdsMalenia malenia ];
