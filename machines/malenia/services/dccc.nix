@@ -32,6 +32,16 @@ in {
       };
     };
 
+    # Read a reply aloud with octavian's speech server (T117, T118):
+    # Imogen for English, Meilin for Chinese.
+    speech = {
+      url = "http://10.77.1.131:${toString (import ../../../data/service-registry.nix).tts.port}/v1/audio/speech";
+      voices = {
+        en = { model = "zonos3"; voice = "default_dc4148e7c1ab4e3a"; };
+        zh = { model = "zonos3"; voice = "default_1e20a46a5fa8032f"; language = "cmn"; };
+      };
+    };
+
     # dccc-channels. Its keys: ring-webhook, the Index 01 ring's webhook
     # secret, as entered in the Pebble app; the channel ring names it. The
     # ring's recordings come through decree.breakds.org on octavian.
