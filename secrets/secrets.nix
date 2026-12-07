@@ -17,7 +17,7 @@ in {
   "kener-r2-proxy.age".publicKeys = [ breakdsMalenia malenia ];
   "kener-env.age".publicKeys = [ breakdsMalenia malenia ];
   "zerobyte-app-secret.age".publicKeys = [ breakdsMalenia octavian ];
-  "gate-cookie-secret.age".publicKeys = [ breakdsMalenia octavian ];
+  "gate-cookie-secret.age".publicKeys = [ breakdsPq octavianPq ];
   "grafana-secret-key.age".publicKeys = [ breakdsMalenia octavian ];
   # CF_DNS_API_TOKEN=..., for ACME DNS challenges: a token with DNS edit and
   # zone read on breakds.net only.
