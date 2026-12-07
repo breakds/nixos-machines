@@ -198,6 +198,8 @@ rec {
     port = 25600;
   };
 
+  tts.port = 1919;
+
   stt-server = {
     port = 15751;
   };

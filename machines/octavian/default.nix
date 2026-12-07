@@ -30,6 +30,7 @@
     ./services/solar-assistant.nix
     ./services/komga.nix
     ./services/stt-server.nix
+    ./services/tts.nix
     ./services/toylet-notes.nix
     ./services/tiny-share.nix
     ./services/iventoy.nix
