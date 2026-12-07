@@ -16,7 +16,7 @@ in {
   "kanidm-oauth-gate.age".publicKeys = [ breakdsPq octavianPq ];
   "kener-r2-proxy.age".publicKeys = [ breakdsPq maleniaPq ];
   "kener-env.age".publicKeys = [ breakdsPq maleniaPq ];
-  "zerobyte-app-secret.age".publicKeys = [ breakdsMalenia octavian ];
+  "zerobyte-app-secret.age".publicKeys = [ breakdsPq octavianPq ];
   "gate-cookie-secret.age".publicKeys = [ breakdsPq octavianPq ];
   "grafana-secret-key.age".publicKeys = [ breakdsMalenia octavian ];
   # CF_DNS_API_TOKEN=..., for ACME DNS challenges: a token with DNS edit and
