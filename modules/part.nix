@@ -64,7 +64,6 @@
     graphical = import ./graphical;
     iphone-connect = import ./iphone-connect.nix;
     machine-learning = import ./machine-learning.nix;
-    flatpak = import ./flatpak.nix;
     niri = import ./niri.nix;
     laptop = import ./laptop.nix;
     maker = import ./maker.nix;

@@ -87,8 +87,6 @@
         ./machines/malenia/part.nix
         ./machines/octavian/part.nix
         ./machines/learners/part.nix
-        # hand is archived for now
-        # ./machines/hand/part.nix
         ./machines/claw/part.nix
         ./machines/grapple/part.nix
         ./machines/ghostberry/part.nix
@@ -107,8 +105,6 @@
         octavian =
           self.nixosConfigurations.octavian.config.system.build.toplevel;
         malenia = self.nixosConfigurations.malenia.config.system.build.toplevel;
-        # hand is archived for now
-        # hand = self.nixosConfigurations.hand.config.system.build.toplevel;
       };
     };
 }
