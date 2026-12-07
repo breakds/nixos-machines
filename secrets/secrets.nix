@@ -14,8 +14,8 @@ in {
   "kanidm-oauth-forgejo.age".publicKeys = [ breakdsPq octavianPq ];
   "kanidm-oauth-immich.age".publicKeys = [ breakdsPq octavianPq ];
   "kanidm-oauth-gate.age".publicKeys = [ breakdsPq octavianPq ];
-  "kener-r2-proxy.age".publicKeys = [ breakdsMalenia malenia ];
-  "kener-env.age".publicKeys = [ breakdsMalenia malenia ];
+  "kener-r2-proxy.age".publicKeys = [ breakdsPq maleniaPq ];
+  "kener-env.age".publicKeys = [ breakdsPq maleniaPq ];
   "zerobyte-app-secret.age".publicKeys = [ breakdsMalenia octavian ];
   "gate-cookie-secret.age".publicKeys = [ breakdsPq octavianPq ];
   "grafana-secret-key.age".publicKeys = [ breakdsMalenia octavian ];
