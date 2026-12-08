@@ -18,7 +18,11 @@
 
     # The MF240 drops raw PDF jobs and fails CUPS' IPP Everywhere discovery.
     services.printing.drivers = [
-      (pkgs.writeTextDir "share/cups/drv/mf240.drv" (builtins.readFile ./mf240.drv))
+      (pkgs.writeTextFile {
+        name = "canon-mf240";
+        destination = "/share/cups/drv/mf240.drv";
+        text = builtins.readFile ./mf240.drv;
+      })
     ];
     hardware.printers = {
       ensureDefaultPrinter = "mf240";
