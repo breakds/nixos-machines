@@ -51,6 +51,7 @@ in {
     channels = {
       enable = true;
       keys.ring-webhook = config.age.secrets.dccc-decree-secret.path;
+      keys.ha-voice = config.age.secrets.dccc-ha-voice.path;
       keys.psynk-gmail = config.age.secrets.dccc-psynk-gmail.path;
       keys.personal-gmail = config.age.secrets.dccc-personal-gmail.path;
     };
@@ -76,6 +77,7 @@ in {
 
   # Read by systemd as root (LoadCredential), so root may own it.
   config.age.secrets.dccc-decree-secret.file = ../../../secrets/dccc-decree-secret.age;
+  config.age.secrets.dccc-ha-voice.file = ../../../secrets/dccc-ha-voice.age;
   config.age.secrets.dccc-psynk-gmail.file = ../../../secrets/dccc-psynk-gmail.age;
   config.age.secrets.dccc-personal-gmail.file = ../../../secrets/dccc-personal-gmail.age;
 
