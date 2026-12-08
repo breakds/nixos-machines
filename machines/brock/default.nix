@@ -3,6 +3,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ../../modules/canon-mf240
     ./bluetooth.nix
     ../../base/i3-session-breakds.nix
     ../../base/dev/breakds-dev.nix

@@ -3,6 +3,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ../../modules/canon-mf240
     ./workaround.nix
   ];
 
