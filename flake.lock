@@ -231,11 +231,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796714040,
-        "narHash": "sha256-kCpxkIaOnlkRC8643+P1U8fMYRJockg8omjMsTdEgfg=",
+        "lastModified": 1796750259,
+        "narHash": "sha256-QzmTJAcxeu1M1LoijchRiRaDewkWwev4HwbEu+hKycI=",
         "ref": "refs/heads/main",
-        "rev": "fc48fa9b2283ec1b56080ef6c7750969422b5d50",
-        "revCount": 247,
+        "rev": "f65d9f5315dd79021eff53c2fdda1eca8e4fe5ce",
+        "revCount": 251,
         "type": "git",
         "url": "ssh://git@github.com/breakds/dccc"
       },
