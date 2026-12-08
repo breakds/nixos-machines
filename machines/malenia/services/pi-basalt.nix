@@ -30,7 +30,8 @@ let
         input = [ "text" ];
         contextWindow = 524288;
         maxTokens = 16384;
-        thinkingLevelMap = { off = "none"; minimal = "low"; };
+        # basalt takes low (50), high (75), and max (100); medium is high.
+        thinkingLevelMap = { off = "none"; minimal = "low"; xhigh = "max"; max = "max"; };
         cost = { input = 0; output = 0; cacheRead = 0; cacheWrite = 0; };
       }];
     };
