@@ -1,0 +1,26 @@
+#include <media.defs>
+
+Manufacturer "Canon"
+ModelName "MF240 Series PWG Raster"
+PCFileName "mf240.ppd"
+Version 1.0
+
+// CUPS raster and PWG raster have different wire formats.
+Attribute "cupsFilter2" "" "application/vnd.cups-raster image/pwg-raster 0 rastertopwg"
+Filter "application/vnd.cups-raster 0 rastertopwg"
+ColorDevice No
+Option "ColorModel/Color Mode" PickOne AnySetup 10
+  *Choice "Gray/Grayscale" "<</cupsColorSpace 18>>setpagedevice"
+*Resolution - 8 0 0 0 "300dpi/300 DPI"
+Resolution - 8 0 0 0 "600dpi/600 DPI"
+Duplex normal
+
+// Five-millimeter printable margins reported by the printer.
+HWMargins 14.18 14.18 14.18 14.18
+*MediaSize Letter
+MediaSize Legal
+MediaSize A4
+MediaSize A5
+MediaSize B5
+MediaSize Executive
+MediaSize Statement

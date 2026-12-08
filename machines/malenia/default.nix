@@ -16,6 +16,20 @@
   config = {
     vital.mainUser = "breakds";
 
+    # The MF240 drops raw PDF jobs and fails CUPS' IPP Everywhere discovery.
+    services.printing.drivers = [
+      (pkgs.writeTextDir "share/cups/drv/mf240.drv" (builtins.readFile ./mf240.drv))
+    ];
+    hardware.printers = {
+      ensureDefaultPrinter = "mf240";
+      ensurePrinters = map (name: {
+        inherit name;
+        deviceUri = "ipp://Canon9627a8.local:631/ipp/print";
+        model = "drv:///mf240.drv/mf240.ppd";
+        location = "Office";
+      }) [ "mf240" "Canon_MF240_Series" ];
+    };
+
     users.users."breakds" = {
       openssh.authorizedKeys.keyFiles = [
         ../../data/keys/breakds_malenia.pub
