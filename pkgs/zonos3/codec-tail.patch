@@ -1,0 +1,25 @@
+diff --git a/servers/ggml/src/server/scheduler.cpp b/servers/ggml/src/server/scheduler.cpp
+index a1aee19..877eb26 100644
+--- a/servers/ggml/src/server/scheduler.cpp
++++ b/servers/ggml/src/server/scheduler.cpp
+@@ -129,9 +129,17 @@ static void zac_lane_loop(ServerState & s, ZacLane & lane) {
+                     fprintf(stderr, "zac: no frames to decode (eos=%d, H=%d)\n", eos, t.H);
+                     ok = false;
+                 } else {
+-                    ok = t.H <= 0 ||
+-                         ((E <= job.dst.n_done || zac_stream_decode(lane.zac, job.dst, t.codes.data(), t.H, E, pcm)) &&
+-                          zac_stream_flush(lane.zac, job.dst, pcm));
++                    if (t.H > 0 && E > 0) {
++                        // Let the causal decoder release the last phoneme into codec silence.
++                        const int end = E + 3;
++                        t.H = end + ncb - 1;
++                        t.codes.resize((size_t) t.H * ncb);
++                        for (int frame = E; frame < end; ++frame)
++                            for (int cb = 0; cb < ncb; ++cb)
++                                t.codes[(size_t) (frame + cb) * ncb + cb] = s.model.hp.silence_frame[cb];
++                        ok = zac_stream_decode(lane.zac, job.dst, t.codes.data(), t.H, end, pcm) &&
++                             zac_stream_flush(lane.zac, job.dst, pcm);
++                    }
+                 }
+                 if (ok) {
+                     finish_block(job, pcm);

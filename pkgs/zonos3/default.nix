@@ -24,6 +24,8 @@ in stdenv.mkDerivation {
     rev = "aaa1a9887046592759f950d60931141ff759a5ed";
     hash = "sha256-kIPw6CLmvmbV7IQVWbi6RN+Plki7dKNmNa7O66YDu2c=";
   };
+  # Three codec silence frames let a final consonant or vowel decay before EOF.
+  patches = [ ./codec-tail.patch ];
   cargoRoot = "third_party/zyphra-textnorm";
   cargoDeps = rustPlatform.fetchCargoVendor {
     src = textnorm;
