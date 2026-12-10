@@ -47,13 +47,15 @@ in {
     # ring's recordings come through decree.breakds.org on octavian.
     # psynk-gmail, the Gmail key of breakds@psynk.ai; the channel psynk-mail
     # names it. personal-gmail, the same for breakds@gmail.com and the
-    # channel personal-mail.
+    # channel personal-mail. psynk-chat, the Google Chat key of
+    # breakds@psynk.ai; the channel psynk-chat names it.
     channels = {
       enable = true;
       keys.ring-webhook = config.age.secrets.dccc-decree-secret.path;
       keys.ha-voice = config.age.secrets.dccc-ha-voice.path;
       keys.psynk-gmail = config.age.secrets.dccc-psynk-gmail.path;
       keys.personal-gmail = config.age.secrets.dccc-personal-gmail.path;
+      keys.psynk-chat = config.age.secrets.dccc-psynk-chat.path;
     };
   };
 
@@ -80,6 +82,7 @@ in {
   config.age.secrets.dccc-ha-voice.file = ../../../secrets/dccc-ha-voice.age;
   config.age.secrets.dccc-psynk-gmail.file = ../../../secrets/dccc-psynk-gmail.age;
   config.age.secrets.dccc-personal-gmail.file = ../../../secrets/dccc-personal-gmail.age;
+  config.age.secrets.dccc-psynk-chat.file = ../../../secrets/dccc-psynk-chat.age;
 
   # As home.breakds.net on octavian: a Cloudflare DNS challenge, for a name
   # that points at malenia's LAN address (DNS only, not proxied).

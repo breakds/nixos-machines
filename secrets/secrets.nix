@@ -32,4 +32,8 @@ in {
   # personal-mail's Gmail key: Google's authorized_user JSON (OAuth client
   # dccc-channels in breakds@gmail.com's project dccc-channels-516917).
   "dccc-personal-gmail.age".publicKeys = [ breakdsPq maleniaPq ];
+  # psynk-chat's Google Chat key: Google's authorized_user JSON (OAuth client
+  # dccc-chat in project dccc-channels) for breakds@psynk.ai, with the scopes
+  # chat.messages, chat.spaces.readonly, chat.spaces.create, and pubsub.
+  "dccc-psynk-chat.age".publicKeys = [ breakdsPq maleniaPq ];
 }
