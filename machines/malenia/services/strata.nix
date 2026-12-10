@@ -38,7 +38,7 @@ in {
     wantedBy = [ "multi-user.target" ];
     path = [ config.hardware.nvidia.package.bin ];
     serviceConfig = {
-      ExecStart = "${strata}/bin/strata-server --config ${settings} --host 127.0.0.1 --port ${toString backend} --parallel 1 --offline --lazy --idle-unload 300";
+      ExecStart = "${strata}/bin/strata-server --config ${settings} --host 127.0.0.1 --port ${toString backend} --parallel 1 --offline";
       DynamicUser = true;
       SupplementaryGroups = [ "video" "render" ];
       StateDirectory = "strata";
