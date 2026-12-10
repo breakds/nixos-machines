@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   strata = pkgs.callPackage ../../../pkgs/strata {};
@@ -8,6 +8,29 @@ let
   context = 400000;
   port = 11081;
   backend = 11082;
+  personal = config.services.dccc.boxes.personal;
+  piExtension = host: pkgs.writeText "pi-strata.ts" ''
+    import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+    export default function (pi: ExtensionAPI) {
+      pi.registerProvider("strata@malenia", {
+        name: "Strata on malenia",
+        baseUrl: "http://${host}:${toString port}/v1",
+        api: "openai-completions",
+        apiKey: "strata",
+        models: [{
+          id: "${model}",
+          name: "Qwen4 35B A3B (malenia)",
+          reasoning: true,
+          input: ["text"],
+          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+          contextWindow: ${toString context},
+          maxTokens: 16384,
+          compat: { supportsDeveloperRole: false, supportsStore: false, maxTokensField: "max_tokens", thinkingFormat: "openai" },
+          thinkingLevelMap: { off: "none", minimal: "low", medium: "high", max: "xhigh" },
+        }],
+      });
+    }
+  '';
   settings = pkgs.writeText "strata-qwen4.json" (builtins.toJSON {
     model_name = model;
     arch = "qwen4exp_q4_lite";
@@ -58,6 +81,7 @@ in {
     extraConfig = ''
       allow 127.0.0.1;
       allow 10.77.1.0/24;
+      allow ${personal.localAddress};
       deny all;
       client_max_body_size 32m;
     '';
@@ -71,27 +95,24 @@ in {
     locations."/".return = "404";
   };
   networking.firewall.allowedTCPPorts = [ port ];
-
-  home-manager.users.breakds.home.file.".pi/agent/extensions/strata.ts".text = ''
-    import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-    export default function (pi: ExtensionAPI) {
-      pi.registerProvider("strata@malenia", {
-        name: "Strata on malenia",
-        baseUrl: "http://127.0.0.1:${toString port}/v1",
-        api: "openai-completions",
-        apiKey: "strata",
-        models: [{
-          id: "${model}",
-          name: "Qwen4 35B A3B (malenia)",
-          reasoning: true,
-          input: ["text"],
-          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-          contextWindow: ${toString context},
-          maxTokens: 16384,
-          compat: { supportsDeveloperRole: false, supportsStore: false, maxTokensField: "max_tokens", thinkingFormat: "openai" },
-          thinkingLevelMap: { off: "none", minimal: "low", medium: "high", max: "xhigh" },
-        }],
-      });
-    }
+  # Insert after dccc sets up its box rules, ahead of its catch-all input refusal.
+  networking.firewall.extraCommands = lib.mkAfter ''
+    iptables -I nixos-fw -i ve-personal -s ${personal.localAddress} -d ${personal.hostAddress} \
+      -p tcp --dport ${toString port} -m conntrack --ctstate NEW -j nixos-fw-accept
   '';
+
+  home-manager.users.breakds.home.file.".pi/agent/extensions/strata.ts".source =
+    piExtension "127.0.0.1";
+
+  containers.personal.config = { config, ... }:
+    let
+      user = config.services.dccc.user;
+      group = config.users.users.${user}.group;
+      extensions = "/home/${user}/.pi/agent/extensions";
+    in {
+      systemd.tmpfiles.rules = [
+        "d ${extensions} 0755 ${user} ${group} -"
+        "L+ ${extensions}/strata.ts - - - - ${piExtension personal.hostAddress}"
+      ];
+    };
 }
