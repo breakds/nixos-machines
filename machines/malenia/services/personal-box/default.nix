@@ -11,6 +11,9 @@ let
   home = "/home/${user}";
   link = "ve-${name}";
 
+  # Both reservations belong to claw. OpenSSH tries the addresses for this name.
+  clawAddresses = [ "10.77.1.47" "10.77.1.187" ];
+
   # Home services the box may reach on the LAN, as address and port. Home
   # Assistant, immich, and files.breakds.org are on octavian under public
   # names, so the box reaches them as it reaches the internet.
@@ -19,7 +22,7 @@ let
     { address = "10.77.1.1"; proto = "tcp"; port = 53; }
     { address = "10.77.1.128"; proto = "tcp"; port = 11081; } # basalt on lorian
     { address = "10.77.1.131"; proto = "tcp"; port = 22; }    # Forgejo ssh on octavian
-  ];
+  ] ++ map (address: { inherit address; proto = "tcp"; port = 22; }) clawAddresses;
   private = [ "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "100.64.0.0/10" "169.254.0.0/16" ];
 
   # pi skills, one directory each under ./skills, linked into the box.
@@ -82,10 +85,18 @@ in {
       store = "ssh://forgejo@git.breakds.org/breakds/personal-pass.git";
     };
 
+    networking.hosts = lib.genAttrs clawAddresses (_: [ "claw" ]);
+
     # The kirkwoods repo on git.breakds.org, through a deploy key made in the
     # box (~/.ssh/kirkwoods). Forgejo's ssh does not answer at the public
     # address, so git goes to octavian on the LAN.
     programs.ssh.extraConfig = ''
+      Host claw
+        User breakds
+        IdentityFile ~/.k/claw_chrome_pq
+        IdentitiesOnly yes
+        IdentityAgent none
+        ForwardAgent no
       Host git.breakds.org
         HostName 10.77.1.131
         User forgejo
@@ -95,6 +106,10 @@ in {
     programs.ssh.knownHosts."git.breakds.org" = {
       hostNames = [ "git.breakds.org" "10.77.1.131" ];
       publicKeyFile = ../../../../data/keys/octavian_host_ed25519.pub;
+    };
+    programs.ssh.knownHosts.claw = {
+      hostNames = [ "claw" ] ++ clawAddresses;
+      publicKeyFile = ../../../../data/keys/claw_host_ed25519.pub;
     };
     programs.git = {
       enable = true;
@@ -115,6 +130,7 @@ in {
       curl
       kagiSearch
       cdp
+      (callPackage ../../../../pkgs/laptop-chrome { })
       w3m
       poppler-utils
       # For a shell over ssh.
