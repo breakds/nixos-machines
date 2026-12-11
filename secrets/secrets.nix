@@ -34,6 +34,7 @@ in {
   "dccc-personal-gmail.age".publicKeys = [ breakdsPq maleniaPq ];
   # psynk-chat's Google Chat key: Google's authorized_user JSON (OAuth client
   # dccc-chat in project dccc-channels) for breakds@psynk.ai, with the scopes
-  # chat.messages, chat.spaces.readonly, chat.spaces.create, and pubsub.
+  # chat.messages, chat.spaces.readonly, and chat.spaces.create; no Cloud scope,
+  # which psynk.ai makes reauthenticate every 16 h (T138).
   "dccc-psynk-chat.age".publicKeys = [ breakdsPq maleniaPq ];
 }
