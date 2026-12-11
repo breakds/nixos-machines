@@ -8,12 +8,26 @@ description: Drive Chrome over CDP when Break gives a debugging URL or port, ask
 Use the reachable HTTP debugging URL Break gives you as `url`. The client also
 accepts a browser WebSocket URL ending in `/devtools/browser/<id>`.
 
-For Chrome on claw, use the box's `laptop-chrome` helper when available.
-Run `laptop-chrome claw --port 9555` if Break gives that port (substitute
-his port), or `laptop-chrome claw` for the dedicated Chrome. Leave the helper
-running in a separate shell and use the local HTTP URL it prints. Loopback
-inside the box addresses the box itself. If the helper or route is unavailable,
-ask for a reachable endpoint.
+For Chrome on claw, use the route granted to the box:
+
+- **Forwarding-only key for 9555.** Break starts Chrome on claw with debugging
+  port 9555. From the box, run this in a separate shell using the configured
+  SSH host and key:
+
+  ```sh
+  ssh -S none -NT -o BatchMode=yes -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes \
+    -L 127.0.0.1:19555:127.0.0.1:9555 breakds@claw
+  ```
+
+  Leave SSH running. In your working shell, set `url=http://127.0.0.1:19555`
+  and check `curl -fsS --max-time 5 "$url/json/version" | jq -er .Browser`.
+  If SSH reports the local port is busy, choose another free local port in
+  both places. Keep the claw port at 9555. If Chrome is unreachable, ask
+  Break to check his browser. This key permits only the forward.
+- **Helper-enabled key.** Run `laptop-chrome claw` for the dedicated Chrome,
+  or `laptop-chrome claw --port PORT` for Break's specified debugging port.
+  Leave the helper running in a separate shell and use the local HTTP URL it
+  prints.
 
 ## Work in your own tab
 
@@ -64,9 +78,9 @@ screenshots and page reads.
 Run `cdp "$url" "$tab" front`, tell Break the page title and what needs his
 input, then pause all observation and input until he hands the tab back.
 Resume with the saved ID and check the page title or heading. If the tunnel
-dropped, restart the same helper and use its new URL with that ID. If the
+dropped, reopen the same tunnel and use its local URL with that ID. If the
 tab is gone, open your own new tab.
 
 When Break is finished with a tab you created, run `cdp "$url" "$tab" close`.
-Leave tabs he still needs open. Stop only your helper process. Chrome and
+Leave tabs he still needs open. Stop only your SSH or helper process. Chrome and
 other people's tabs stay open.
