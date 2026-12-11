@@ -25,6 +25,10 @@ let
   # pi skills, one directory each under ./skills, linked into the box.
   skills = builtins.attrNames (builtins.readDir ./skills);
 
+  cdp = pkgs.writeShellScriptBin "cdp" ''
+    exec ${pkgs.nodejs-slim}/bin/node ${./cdp.mjs} "$@"
+  '';
+
   # The command of the kagi-search skill. Break puts the key in the box by
   # hand at ~/.config/kagi/api-key.
   kagiSearch = pkgs.writeShellApplication {
@@ -110,6 +114,7 @@ in {
       jq
       curl
       kagiSearch
+      cdp
       w3m
       poppler-utils
       # For a shell over ssh.
