@@ -70,11 +70,26 @@ in {
     appendHttpConfig = ''
       limit_req_zone $binary_remote_addr zone=flower_requests:1m rate=10r/m;
       limit_conn_zone $binary_remote_addr zone=flower_connections:1m;
+      # One shared counter limit, independent of inquiry submissions.
+      limit_req_zone $server_name zone=flower_counts:1m rate=10r/s;
     '';
     virtualHosts.${domain} = {
       enableACME = true;
       forceSSL = true;
       root = "${covenblossom}/public";
+      locations."= /api/count" = {
+        proxyPass = "http://127.0.0.1:${toString port}";
+        extraConfig = ''
+          access_log off;
+          client_max_body_size 256;
+          limit_except POST { deny all; }
+          limit_req zone=flower_counts burst=30 nodelay;
+          limit_req_status 429;
+          proxy_pass_request_headers off;
+          proxy_set_header Origin $http_origin;
+          proxy_set_header Content-Type $http_content_type;
+        '';
+      };
       locations."= /api/inquiry" = {
         proxyPass = "http://127.0.0.1:${toString port}";
         recommendedProxySettings = true;
