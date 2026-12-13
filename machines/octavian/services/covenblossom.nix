@@ -79,6 +79,8 @@ in {
       root = "${covenblossom}/public";
       locations."= /api/count" = {
         proxyPass = "http://127.0.0.1:${toString port}";
+        # The recommended headers would reintroduce the visitor IP.
+        recommendedProxySettings = false;
         extraConfig = ''
           access_log off;
           client_max_body_size 256;
