@@ -94,6 +94,8 @@ in {
         recommendedProxySettings = true;
         extraConfig = proxy + ''
           if ($ssl_server_name != $host) { return 421; }
+          # Hairpin NAT can make a guest appear to be the home gateway.
+          deny 10.77.1.1;
           allow 10.77.1.0/24;
           deny all;
         '';
