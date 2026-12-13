@@ -1,6 +1,7 @@
 { config, lib, pkgs, ... }:
 
 let
+  inquiryDir = "/run/zerobyte-covenblossom";
   stageDir = "/run/zerobyte-kanidm";
   exportDir = "${stageDir}/exports";
 in {
@@ -20,13 +21,14 @@ in {
     AmbientCapabilities = lib.mkForce [ "" ];
     CapabilityBoundingSet = lib.mkForce [ "" ];
     ProtectHome = true;
-    ReadOnlyPaths = [ exportDir ];
+    ReadOnlyPaths = [ exportDir inquiryDir ];
   };
   # Kanidm schedules its 03:00 export in Octavian's local time.
   systemd.services.zerobyte.environment.TZ = config.time.timeZone;
 
   # Kanidm's private database and sockets stay outside Zerobyte's permissions.
   systemd.tmpfiles.rules = [
+    "d ${inquiryDir} 0750 covenblossom zerobyte -"
     "d ${stageDir} 0750 kanidm zerobyte -"
     "d ${exportDir} 0750 kanidm zerobyte -"
   ];
@@ -50,6 +52,31 @@ in {
   systemd.timers.zerobyte-kanidm-export = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
+      OnCalendar = "*-*-* 03:15:00 ${config.time.timeZone}";
+      Persistent = true;
+    };
+  };
+
+  systemd.services.zerobyte-covenblossom-export = {
+    description = "Stage a consistent Coven Blossom inquiry database for Zerobyte";
+    after = [ "systemd-tmpfiles-setup.service" "covenblossom-intake.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      User = "covenblossom";
+      Group = "zerobyte";
+      UMask = "0027";
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      NoNewPrivileges = true;
+      ReadWritePaths = [ inquiryDir ];
+      ExecStart = let db = config.systemd.services.covenblossom-intake.environment.INQUIRY_DB;
+        in "${pkgs.python3}/bin/python3 ${./stage-inquiries.py} ${db} ${inquiryDir}/inquiries.sqlite";
+    };
+  };
+  systemd.timers.zerobyte-covenblossom-export = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "5min";
       OnCalendar = "*-*-* 03:15:00 ${config.time.timeZone}";
       Persistent = true;
     };
