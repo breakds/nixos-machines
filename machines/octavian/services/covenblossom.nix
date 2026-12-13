@@ -1,0 +1,103 @@
+{ config, covenblossom, ... }:
+
+let
+  inherit ((import ../../../data/service-registry.nix).covenblossom) domain adminDomain port;
+  database = "/var/lib/covenblossom/inquiries.sqlite";
+  socket = "/run/covenblossom/inbox.sock";
+  service = {
+    User = "covenblossom";
+    Group = "covenblossom";
+    StateDirectory = "covenblossom";
+    StateDirectoryMode = "0700";
+    Restart = "on-failure";
+    NoNewPrivileges = true;
+    PrivateTmp = true;
+    ProtectSystem = "strict";
+    ProtectHome = true;
+  };
+  # nginx's recommended proxy headers overwrite Host and X-Real-IP.
+  proxy = ''
+    access_log off;
+    client_max_body_size 64k;
+    client_body_buffer_size 64k;
+    proxy_cache off;
+  '';
+in {
+  users.groups.covenblossom = {};
+  users.users.covenblossom = {
+    isSystemUser = true;
+    group = "covenblossom";
+  };
+  # nginx can connect to the inbox socket but cannot enter the state directory.
+  users.users.${config.services.nginx.user}.extraGroups = [ "covenblossom" ];
+
+  systemd.services.covenblossom-intake = {
+    wantedBy = [ "multi-user.target" ];
+    environment = {
+      INQUIRY_DB = database;
+      SITE_ORIGIN = "https://${domain}";
+      PORT = toString port;
+    };
+    serviceConfig = service // {
+      ExecStart = "${covenblossom}/bin/covenblossom intake";
+      RestrictAddressFamilies = [ "AF_INET" ];
+    };
+  };
+
+  systemd.services.covenblossom-inbox = {
+    wantedBy = [ "multi-user.target" ];
+    after = [ "covenblossom-intake.service" ];
+    wants = [ "covenblossom-intake.service" ];
+    environment = {
+      INQUIRY_DB = database;
+      INBOX_SOCKET = socket;
+    };
+    serviceConfig = service // {
+      ExecStart = "${covenblossom}/bin/covenblossom inbox";
+      RuntimeDirectory = "covenblossom";
+      RuntimeDirectoryMode = "0750";
+      RestrictAddressFamilies = [ "AF_UNIX" ];
+    };
+  };
+
+  security.acme.certs.${adminDomain} = {
+    dnsProvider = "cloudflare";
+    group = config.services.nginx.group;
+    environmentFile = config.age.secrets.cloudflare-env.path;
+  };
+
+  services.nginx = {
+    appendHttpConfig = ''
+      limit_req_zone $binary_remote_addr zone=flower_requests:1m rate=10r/m;
+      limit_conn_zone $binary_remote_addr zone=flower_connections:1m;
+    '';
+    virtualHosts.${domain} = {
+      enableACME = true;
+      forceSSL = true;
+      root = "${covenblossom}/public";
+      locations."= /api/inquiry" = {
+        proxyPass = "http://127.0.0.1:${toString port}";
+        recommendedProxySettings = true;
+        extraConfig = proxy + ''
+          limit_except POST { deny all; }
+          limit_conn flower_connections 4;
+          limit_req zone=flower_requests burst=5 nodelay;
+          limit_req_status 429;
+        '';
+      };
+    };
+    virtualHosts.${adminDomain} = {
+      useACMEHost = adminDomain;
+      forceSSL = true;
+      locations."/" = {
+        proxyPass = "http://unix:${socket}";
+        recommendedProxySettings = true;
+        extraConfig = proxy + ''
+          if ($ssl_server_name != $host) { return 421; }
+          allow 10.77.1.0/24;
+          deny all;
+        '';
+      };
+    };
+  };
+}

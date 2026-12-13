@@ -1,4 +1,10 @@
 rec {
+  covenblossom = {
+    domain = "www.covenblossom.com";
+    adminDomain = "floral.breakds.net";
+    port = 8714;
+  };
+
   hydra = {
     domain = "hydra.breakds.org";
     port = 5855;

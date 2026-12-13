@@ -100,6 +100,26 @@
         "type": "github"
       }
     },
+    "covenblossom": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797142463,
+        "narHash": "sha256-6SwSiCv6kPYg0twIaoorcaZ42KVY6LFAZ8Q583coTxU=",
+        "ref": "refs/heads/main",
+        "rev": "259948395dea9a4dbdbc1ed98690d3e67bce2eaa",
+        "revCount": 45,
+        "type": "git",
+        "url": "ssh://git@github.com/breakds/covenblossom"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/breakds/covenblossom"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1793836618,
@@ -661,6 +681,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "covenblossom": "covenblossom",
         "dccc": "dccc",
         "flake-parts": "flake-parts",
         "game-solutions": "game-solutions",

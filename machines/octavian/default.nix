@@ -39,6 +39,7 @@
     ./services/zerobyte
     ./services/gate.nix
     ./services/dccc-decree.nix
+    ./services/covenblossom.nix
     ../../base/vpn.nix
     ../../base/vpn-tunnel.nix
   ];

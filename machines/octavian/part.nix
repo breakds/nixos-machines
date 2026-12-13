@@ -11,7 +11,10 @@ in {
 
   flake.nixosConfigurations.octavian = inputs.nixpkgs.lib.nixosSystem {
     system = "x86_64-linux";
-    specialArgs = { inherit (inputs) nixpkgs-unstable stt-server; };
+    specialArgs = {
+      inherit (inputs) nixpkgs-unstable stt-server;
+      covenblossom = inputs.covenblossom.packages.x86_64-linux.default;
+    };
     modules = [
       ./.
       self.nixosModules.vital-base

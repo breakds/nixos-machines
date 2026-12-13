@@ -27,6 +27,9 @@
     ml-pkgs.url = "github:nixvital/ml-pkgs";
     ml-pkgs.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
+    covenblossom.url = "git+ssh://git@github.com/breakds/covenblossom";
+    covenblossom.inputs.nixpkgs.follows = "nixpkgs";
+
     game-solutions.url = "git+ssh://git@github.com/breakds/game-solutions";
     game-solutions.inputs.nixpkgs.follows = "nixpkgs";
 
