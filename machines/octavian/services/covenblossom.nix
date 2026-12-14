@@ -16,12 +16,23 @@ let
     ProtectHome = true;
   };
   # nginx's recommended proxy headers overwrite Host and X-Real-IP.
-  proxy = ''
+  proxy = limit: ''
     access_log off;
-    client_max_body_size 64k;
-    client_body_buffer_size 64k;
+    client_max_body_size ${limit};
+    client_body_buffer_size ${limit};
     proxy_cache off;
   '';
+  inboxLocation = limit: {
+    proxyPass = "http://unix:${socket}";
+    recommendedProxySettings = true;
+    extraConfig = proxy limit + ''
+      if ($ssl_server_name != $host) { return 421; }
+      # Hairpin NAT can make a guest appear to be the home gateway.
+      deny 10.77.1.1;
+      allow 10.77.1.0/24;
+      deny all;
+    '';
+  };
 in {
   users.groups.covenblossom = {};
   users.users.covenblossom = {
@@ -95,7 +106,7 @@ in {
       locations."= /api/inquiry" = {
         proxyPass = "http://127.0.0.1:${toString port}";
         recommendedProxySettings = true;
-        extraConfig = proxy + ''
+        extraConfig = proxy "64k" + ''
           limit_except POST { deny all; }
           limit_conn flower_connections 4;
           limit_req zone=flower_requests burst=5 nodelay;
@@ -106,17 +117,8 @@ in {
     virtualHosts.${adminDomain} = {
       useACMEHost = adminDomain;
       forceSSL = true;
-      locations."/" = {
-        proxyPass = "http://unix:${socket}";
-        recommendedProxySettings = true;
-        extraConfig = proxy + ''
-          if ($ssl_server_name != $host) { return 421; }
-          # Hairpin NAT can make a guest appear to be the home gateway.
-          deny 10.77.1.1;
-          allow 10.77.1.0/24;
-          deny all;
-        '';
-      };
+      locations."/" = inboxLocation "64k";
+      locations."= /api/inquiries/manual" = inboxLocation "4m";
     };
   };
 }
