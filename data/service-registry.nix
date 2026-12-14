@@ -1,5 +1,6 @@
 rec {
   covenblossom = {
+    apexDomain = "covenblossom.com";
     domain = "www.covenblossom.com";
     adminDomain = "floral.breakds.net";
     port = 8714;

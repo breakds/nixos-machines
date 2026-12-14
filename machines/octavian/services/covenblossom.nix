@@ -1,7 +1,7 @@
 { config, covenblossom, ... }:
 
 let
-  inherit ((import ../../../data/service-registry.nix).covenblossom) domain adminDomain port;
+  inherit ((import ../../../data/service-registry.nix).covenblossom) domain apexDomain adminDomain port;
   database = "/var/lib/covenblossom/inquiries.sqlite";
   socket = "/run/covenblossom/inbox.sock";
   service = {
@@ -84,6 +84,12 @@ in {
       # One shared counter limit, independent of inquiry submissions.
       limit_req_zone $server_name zone=flower_counts:1m rate=10r/s;
     '';
+    virtualHosts.${apexDomain} = {
+      enableACME = true;
+      # Send both protocols straight to www, leaving the ACME challenge location intact.
+      addSSL = true;
+      locations."/".return = "301 https://${domain}$request_uri";
+    };
     virtualHosts.${domain} = {
       enableACME = true;
       forceSSL = true;
