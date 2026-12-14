@@ -4,6 +4,7 @@ let
   registry = import ../../../data/service-registry.nix;
   idp = registry.kanidm;
   info = registry.gate;
+  clientSecret = config.age.secrets.kanidm-oauth-gate;
 in {
   /*
    * The gate — an oauth2-proxy forward-auth wall in front of services that
@@ -43,23 +44,36 @@ in {
       displayName = "Gate";
       originUrl = "https://${info.domain}/oauth2/callback";
       originLanding = "https://${info.domain}/";
-      basicSecretFile = config.age.secrets.kanidm-oauth-gate.path;
+      basicSecretFile = clientSecret.path;
       preferShortUsername = true;
       scopeMaps.gate-users = [ "openid" "email" "profile" ];
     };
   };
 
-  # OIDC discovery reaches the local Kanidm through nginx at startup.
+  # Provisioning and LoadCredential both run at startup, including on rotation.
+  systemd.services.kanidm.restartTriggers = [ clientSecret.file ];
   systemd.services.oauth2-proxy = {
+    restartTriggers = [ clientSecret.file ];
     after = [ "nginx.service" "kanidm.service" ];
-    serviceConfig.RestartSec = "10s";
+    serviceConfig = {
+      RestartSec = "10s";
+      RuntimeDirectory = "oauth2-proxy";
+      RuntimeDirectoryMode = "0700";
+    };
+    # Match kanidm-provision's trim(). The proxy sends the file verbatim.
+    preStart = ''
+      umask 077
+      sed -z 's/^[[:space:]]*//;s/[[:space:]]*$//' \
+        "$CREDENTIALS_DIRECTORY/client-secret" > "$RUNTIME_DIRECTORY/client-secret"
+      test -s "$RUNTIME_DIRECTORY/client-secret"
+    '';
   };
 
   services.oauth2-proxy = {
     enable = true;
     provider = "oidc";
     clientID = "gate";
-    clientSecretFile = config.age.secrets.kanidm-oauth-gate.path;
+    clientSecretFile = clientSecret.path;
     oidcIssuerUrl = "https://${idp.domain}/oauth2/openid/gate";
     redirectURL = "https://${info.domain}/oauth2/callback";
     httpAddress = "http://127.0.0.1:${toString info.port}";
@@ -78,6 +92,8 @@ in {
     };
     nginx.domain = info.domain;
     extraConfig = {
+      # Keep the module's LoadCredential and point the proxy at the trimmed copy.
+      client-secret-file = "/run/oauth2-proxy/client-secret";
       # kanidm runs its clients in enforced-PKCE mode.
       code-challenge-method = "S256";
       # Allow the post-login redirect to land back on the protected vhosts,
