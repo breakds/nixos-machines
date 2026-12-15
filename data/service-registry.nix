@@ -30,6 +30,8 @@ rec {
     };
   };
 
+  scenes.domain = "scenes.breakds.net";
+
   kener.ports = {
     http = 7460; # LAN IPv4 and SSH-forwarded management.
     https = 7461; # Read-only LAN dashboard.

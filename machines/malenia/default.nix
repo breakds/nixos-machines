@@ -10,6 +10,7 @@
     ./services/shepherd-fleet.nix
     ./services/dccc.nix
     ./services/kener.nix
+    ./services/scenes.nix
     ./services/strata.nix
     ./services/personal-box
     ./services/lets-psynk-box
