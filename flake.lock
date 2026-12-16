@@ -107,11 +107,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797360156,
-        "narHash": "sha256-FcLeD8zZTwPyrw9R4YG4JWAL24ivHU4BPh0AcqFVII0=",
+        "lastModified": 1797464014,
+        "narHash": "sha256-47P3IrL1txxLQQ1UH7jzdUUhVyf99XzFcinoIlbHbFk=",
         "ref": "refs/heads/main",
-        "rev": "e69fd5c16e75d4d629faa1ce547f68f4ff26e280",
-        "revCount": 62,
+        "rev": "69cc15240901c144b4bc2bb097dabea62aaa3416",
+        "revCount": 63,
         "type": "git",
         "url": "ssh://git@github.com/breakds/covenblossom"
       },
