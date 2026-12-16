@@ -57,6 +57,9 @@ in {
   systemd.services."container@${name}".serviceConfig.MemoryMax = "72G";
 
   containers.${name} = {
+    # Coda's test databases use about 800,000 inodes per full run (T173).
+    tmpfs = [ "/tmp:mode=1777,nosuid,nodev,size=16G,nr_inodes=4M" ];
+
     # Break's inputs, the work loop's items, artifacts, and screenshots, at
     # the same path as on the host (Break, 2026-11-28).
     bindMounts."/home/${user}/syncthing/workspace" = {
