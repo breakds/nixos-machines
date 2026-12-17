@@ -1,38 +1,50 @@
-# Use AMAC's public files to check each CDN address before opening Chrome.
+# systemd passes one local Chrome connection on stdin and stdout.
 umask 077
-profile="${XDG_DATA_HOME:-$HOME/.local/share}/amac-chrome"
-site=peixun.amac.org.cn
-scripts=s-amac.ataschool.cn
-images=o-file.ataschool.cn
+IFS=' ' read -r -t 5 -n 512 verb address _ || exit 0
+case "$verb $address" in
+  "CONNECT $site:443") path=/ ;;
+  "CONNECT $scripts:443") path=/client/js/player/assets/plugin/aliplayer-min.js ;;
+  "CONNECT $images:443") path=/t0/favicon/e3/7e/d1/c6/eb/60/1a/8d/ba/a0/e37ed1c6eb601a8dbaa07157bff20e70.ico ;;
+  *) printf 'HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'; exit 0 ;;
+esac
+domain=${address%:443}
+for ((i=0; i<64; i++)); do
+  IFS= read -r -t 3 -n 4096 line || exit 0
+  [[ $line == $'\r' ]] && break
+done
+[[ $line == $'\r' ]] || exit 0
 
 probe() {
-  local name=$1 path=$2 ip status
-  shift 2
-  ip=$(host -W 1 -R 1 -t A "$name" "$@" | awk '/has address/ {print $NF; exit}') || return 0
+  local ip status
+  ip=$(host -W 1 -R 1 -t A "$domain" "$@" | awk '/has address/ {print $NF; exit}') || return 0
   [[ $ip =~ ^[0-9]+(\.[0-9]+){3}$ ]] || return 0
-  status=$(curl -q -s --compressed --max-time 3 --max-filesize 524288 \
-    --resolve "$name:443:$ip" -o /dev/null -w '%{http_code}' "https://$name$path") || return 0
+  status=$(curl -q -s --noproxy '*' --compressed --max-time 3 --max-filesize 524288 \
+    --resolve "$domain:443:$ip" -o /dev/null -w '%{http_code}' "https://$domain$path") || return 0
   if [[ $status == 200 ]]; then
-    printf '%s %s\n' "$name" "$ip"
+    printf '%s\n' "$ip"
   fi
 }
 
-# Keep the first HTTPS success for each hostname. Unmapped hosts use Chrome's DNS.
-declare -A selected=()
-rules=
-while read -r name ip; do
-  [[ -z ${selected[$name]:-} ]] || continue
-  selected[$name]=$ip
-  rules+="${rules:+, }MAP $name $ip"
-  if (( ${#selected[@]} == 3 )); then break; fi
-done < <(
-  probe "$site" / &
-  for dns in '' 1.1.1.1 8.8.8.8 9.9.9.9; do
-    probe "$scripts" /client/js/player/assets/plugin/aliplayer-min.js ${dns:+"$dns"} &
-    probe "$images" /t0/favicon/e3/7e/d1/c6/eb/60/1a/8d/ba/a0/e37ed1c6eb601a8dbaa07157bff20e70.ico ${dns:+"$dns"} &
-  done
-  wait
-)
+# Chrome opens several connections at once. Share one race per host for two minutes.
+cache=$XDG_RUNTIME_DIR/amac-$domain
+exec 9>"$cache.lock"
+flock 9
+if ! { [[ -s $cache ]] && read -r expires ip < "$cache" && (( EPOCHSECONDS < expires )); }; then
+  if read -r ip < <(
+    probe &
+    if [[ $domain != "$site" ]]; then
+      for dns in 1.1.1.1 8.8.8.8 9.9.9.9; do probe "$dns" & done
+    fi
+    wait
+  ); then
+    printf '%s %s\n' "$((EPOCHSECONDS + 120))" "$ip" > "$cache"
+  else
+    ip=$domain
+    printf '%s %s\n' "$((EPOCHSECONDS + 5))" "$ip" > "$cache"
+  fi
+fi
+flock -u 9
 
-exec google-chrome --user-data-dir="$profile" --no-first-run --no-default-browser-check \
-  --disable-background-mode ${rules:+"--host-resolver-rules=$rules"} --new-window "https://$site/"
+# Only Chrome speaks TLS on this connection. Pass the encrypted stream unchanged.
+printf 'HTTP/1.1 200 Connection Established\r\n\r\n'
+exec nc -N -w 90 "$ip" 443
