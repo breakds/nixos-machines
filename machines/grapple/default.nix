@@ -1,5 +1,12 @@
 { pkgs, lib, ... }:
 
+let
+  amac = pkgs.writeShellApplication {
+    name = "amac";
+    runtimeInputs = with pkgs; [ bind.host curl gawk google-chrome ];
+    text = builtins.readFile ./amac.sh;
+  };
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -23,6 +30,15 @@
   services.logind.settings.Login.HandleLidSwitch = "suspend";
 
   environment.systemPackages = [ pkgs.xwayland-satellite ];
+
+  home-manager.users.breakds.home.packages = [ amac ];
+  home-manager.users.breakds.xdg.desktopEntries.amac = {
+    name = "AMAC Training";
+    comment = "Check AMAC servers and open the training site in a dedicated Chrome profile";
+    exec = lib.getExe amac;
+    icon = "google-chrome";
+    categories = [ "Education" ];
+  };
 
   # Caps Lock -> Control on the built-in AT keyboard, regardless of revision.
   # Adapted from horizon.zero (596a610), which matched revision eAB54.
