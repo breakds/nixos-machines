@@ -2,31 +2,30 @@
 , autoAddDriverRunpath, python3 }:
 
 let
-  rev = "5b8a82c6b7e1069adbce42854e0732b2b19e4f32";
-  python = python3.withPackages (ps: with ps; [
+  rev = "bb70ebecd4fa0a0413aceaa42922f36b3fe810b7";
+  pythonPackages = with python3.pkgs; [
     numpy jinja2 markupsafe regex pyyaml tqdm pillow psutil
-  ]);
+  ];
+  python = python3.withPackages (_: pythonPackages);
+  versions = builtins.listToAttrs (map (p: lib.nameValuePair p.pname p.version) pythonPackages);
   toolkit = cudaPackages.cudatoolkit;
 in cudaPackages.backendStdenv.mkDerivation {
   pname = "basalt-inference";
-  version = "0.5.7-unstable-2026-11-25";
+  version = "0.8.0";
 
   src = fetchFromGitHub {
     owner = "jesdga95";
     repo = "basalt";
     inherit rev;
-    hash = "sha256-9va1cSMwx+gFVM9urqbGDDkif2y3ZfBDPBYXQKX6Z2A=";
+    hash = "sha256-3gClVGppM6rMLjKafJuoxM9eh6tGiPnTrbMK2LQ/ulU=";
   };
-
-  # Avoid corrupted IQ1_S prompt processing with CUDA 13.2.
-  patches = [ ./iq1s-prefill.patch ];
 
   nativeBuildInputs = [ cmake ninja makeWrapper autoAddDriverRunpath ];
   buildInputs = [ toolkit ];
 
   postPatch = ''
     # The benchmark tools otherwise retain paths into the temporary build tree.
-    substituteInPlace CMakeLists.txt \
+    substituteInPlace cmake/programs.cmake \
       --replace-fail 'BASALT_BENCH_ENGINE="$<TARGET_FILE:basalt>"' "BASALT_BENCH_ENGINE=\"$out/bin/basalt\"" \
       --replace-fail 'BASALT_BENCH_DEVICE="$<TARGET_FILE:basalt-device>"' "BASALT_BENCH_DEVICE=\"$out/bin/basalt-device\"" \
       --replace-fail 'BASALT_BENCH_FIXTURES="''${CMAKE_CURRENT_SOURCE_DIR}/data/bench"' "BASALT_BENCH_FIXTURES=\"$out/data/bench\"" \
@@ -37,6 +36,7 @@ in cudaPackages.backendStdenv.mkDerivation {
 
   cmakeFlags = [
     "-DCMAKE_BUILD_TYPE=Release"
+    "-DBASALT_PYTHON_ENV=OFF"
     "-DBASALT_MODELS=deepseek41"
     "-DCMAKE_CUDA_ARCHITECTURES=120"
     "-DCMAKE_CUDA_COMPILER=${toolkit}/bin/nvcc"
@@ -46,7 +46,7 @@ in cudaPackages.backendStdenv.mkDerivation {
     "-DCMAKE_CUDA_FLAGS=-I${toolkit}/include"
     "-DCMAKE_CXX_FLAGS=-I${toolkit}/include"
   ];
-  ninjaFlags = [ "basalt" "basalt-bench" "basalt-probe" "basalt-vision" ];
+  ninjaFlags = [ "basalt" "basalt-bench" "basalt-vision" ];
   enableParallelBuilding = true;
 
   doCheck = true;
@@ -55,10 +55,6 @@ in cudaPackages.backendStdenv.mkDerivation {
     runHook preCheck
     (
       cd ..
-      # The upstream flag-coverage test reads Qwen's parser even in a DeepSeek-only build.
-      substituteInPlace serve/tests/test_config.py \
-        --replace-fail 'src/models/qwen4exp/flags.cpp' 'src/models/deepseek41/adapter.cpp' \
-        --replace-fail 'body.index("--gpu-stages")' 'body.index("else return false;")'
       ${python}/bin/python -B -m unittest \
         serve.tests.test_config \
         serve.tests.test_deepseek41_dialect \
@@ -70,14 +66,19 @@ in cudaPackages.backendStdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
     mkdir -p "$out/bin"
-    cp ../bin/basalt{,-bench,-probe,-vision} "$out/bin/"
-    cp basalt-device "$out/bin/"
+    cp ../bin/basalt{,-bench,-device,-vision} "$out/bin/"
     # The engine resolves its server and profiles relative to the parent of bin/.
     cp -r ../serve ../tools ../data "$out/"
+    # Nix pins the Python environment for this text-only server.
+    substituteInPlace "$out/serve/doctor.py" \
+      --replace-fail 'wanted = locked_versions((ROOT / "uv.lock").read_text(encoding="utf-8"))' \
+        ${lib.escapeShellArg ("wanted = " + builtins.toJSON versions)} \
+      --replace-fail 'uv.lock' 'Nix'
     install -Dm644 ../LICENSE "$out/share/licenses/basalt/LICENSE"
     install -Dm644 ../THIRD_PARTY_LICENSES "$out/share/licenses/basalt/THIRD_PARTY_LICENSES"
     wrapProgram "$out/bin/basalt" \
       --prefix PATH : ${lib.makeBinPath [ python toolkit ]} \
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ cudaPackages.libcublas ]} \
       --set PYTHONDONTWRITEBYTECODE 1
     runHook postInstall
   '';
@@ -86,6 +87,8 @@ in cudaPackages.backendStdenv.mkDerivation {
   installCheckPhase = ''
     runHook preInstallCheck
     "$out/bin/basalt" serve --help > /dev/null
+    "$out/bin/basalt" doctor --mock-engine
+    ${python}/bin/python -c 'import ctypes; ctypes.CDLL("${lib.getLib cudaPackages.libcublas}/lib/libcublasLt.so.13")'
     runHook postInstallCheck
   '';
 

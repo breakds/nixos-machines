@@ -2,17 +2,18 @@
 
 let
   basalt = pkgs.unstable.callPackage ../../../pkgs/basalt { };
-  model = "/var/lib/basalt/models/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS.basalt";
+  model = "/var/lib/basalt/models/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-IQ4NL.basalt";
   settings = pkgs.writeText "basalt-config.json" (builtins.toJSON {
     version = 2;
     models = [{
       inherit model;
+      alias = "DeepSeek-V4.1-Flash-1214 UD-IQ2_XXS";
       gpu = "0,1";
       gpu-mode = "peer";
       max-context = 524288;
       kv = "fp8";
-      parallel = 2;
-      slot-full-context = true;
+      max-running = 2;
+      kv-pool = "full";
       vision = "off";
     }];
     engine.spec = 8;

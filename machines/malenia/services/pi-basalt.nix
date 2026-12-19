@@ -9,7 +9,7 @@ let
 
   piSettings = pkgs.writeText "pi-settings.json" (builtins.toJSON {
     defaultProvider = "basalt@lorian";
-    defaultModel = "DeepSeek-V4.1-Flash-1017 UD-IQ2_XXS";
+    defaultModel = "DeepSeek-V4.1-Flash-1214 UD-IQ2_XXS";
     defaultThinkingLevel = "high";
   });
   piModels = pkgs.writeText "pi-models.json" (builtins.toJSON {
@@ -24,8 +24,8 @@ let
         thinkingFormat = "openai";
       };
       models = [{
-        id = "DeepSeek-V4.1-Flash-1017 UD-IQ2_XXS";
-        name = "DeepSeek V4.1 Flash 1017 (Lorian Basalt)";
+        id = "DeepSeek-V4.1-Flash-1214 UD-IQ2_XXS";
+        name = "DeepSeek V4.1 Flash 1214 (Lorian Basalt)";
         reasoning = true;
         input = [ "text" ];
         contextWindow = 524288;
