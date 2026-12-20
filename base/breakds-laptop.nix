@@ -102,7 +102,10 @@
           After = [ "graphical-session.target" ];
           PartOf = [ "graphical-session.target" ];
         };
-        Service = {
+        Service = let
+          # T187. Port zero sets navigator.webdriver. Keep grapple unchanged.
+          port = if config.networking.hostName == "claw" then 19227 else 0;
+        in {
           Type = "exec";
           UMask = "0077";
           ExecStartPre = "${pkgs.coreutils}/bin/rm -f %h/.local/share/laptop-chrome/DevToolsActivePort";
@@ -110,10 +113,32 @@
             "${pkgs.google-chrome}/bin/google-chrome-stable"
             "--user-data-dir=%h/.local/share/laptop-chrome"
             "--remote-debugging-address=127.0.0.1"
-            "--remote-debugging-port=0"
+            "--remote-debugging-port=${toString port}"
             "--no-first-run"
             "--no-default-browser-check"
           ];
+          # Chrome writes DevToolsActivePort itself only for port 0.
+          ExecStartPost = lib.mkIf (port != 0) (toString (pkgs.writeShellScript "publish-laptop-cdp" ''
+            set -eu
+            export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.iproute2 pkgs.gnugrep pkgs.curl pkgs.jq ]}
+            cd "$HOME/.local/share/laptop-chrome"
+            addr=127.0.0.1:${toString port}
+            for ((i=0; i<60; i++)); do
+              if ss -H -ltnp "src $addr" | grep -Fq "pid=$MAINPID," &&
+                 version=$(curl --noproxy '*' -fsS --max-time 1 "http://$addr/json/version"); then
+                path=$(jq -er --arg prefix "ws://$addr" '
+                  .webSocketDebuggerUrl | select(startswith($prefix)) | ltrimstr($prefix)
+                ' <<<"$version")
+                [[ $path =~ ^/devtools/browser/[a-zA-Z0-9-]+$ ]] || exit 1
+                printf '%s\n%s\n' '${toString port}' "$path" > DevToolsActivePort.tmp
+                mv -f DevToolsActivePort.tmp DevToolsActivePort
+                exit 0
+              fi
+              sleep 0.2
+            done
+            echo "No Chrome CDP listener owned by PID $MAINPID at $addr" >&2
+            exit 1
+          ''));
         };
       };
       programs.texlive = {
