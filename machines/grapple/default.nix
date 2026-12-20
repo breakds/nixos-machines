@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ../../pkgs/laptop-chrome/relay.nix
     ./hardware-configuration.nix
     ./amac.nix
     ../../modules/canon-mf240

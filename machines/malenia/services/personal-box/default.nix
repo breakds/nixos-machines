@@ -91,9 +91,9 @@ in {
     # box (~/.ssh/kirkwoods). Forgejo's ssh does not answer at the public
     # address, so git goes to octavian on the LAN.
     programs.ssh.extraConfig = ''
-      Host claw
+      Host claw grapple
         User breakds
-        IdentityFile ~/.k/claw_chrome_pq
+        IdentityFile ~/.k/%n_chrome_pq
         IdentitiesOnly yes
         IdentityAgent none
         ForwardAgent no
@@ -110,6 +110,9 @@ in {
     programs.ssh.knownHosts.claw = {
       hostNames = [ "claw" ] ++ clawAddresses;
       publicKeyFile = ../../../../data/keys/claw_host_ed25519.pub;
+    };
+    programs.ssh.knownHosts.grapple = {
+      publicKeyFile = ../../../../data/keys/grapple_host_ed25519.pub;
     };
     programs.git = {
       enable = true;

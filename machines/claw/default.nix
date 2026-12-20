@@ -1,14 +1,8 @@
-{ pkgs, lib, ... }:
+{ pkgs, ... }:
 
-let
-  chromeRelay = pkgs.writeShellApplication {
-    name = "claw-chrome-relay";
-    runtimeInputs = with pkgs; [ gawk iproute2 nodejs-slim ];
-    text = builtins.readFile ../../pkgs/laptop-chrome/relay.sh;
-  };
-in
 {
   imports = [
+    ../../pkgs/laptop-chrome/relay.nix
     ./hardware-configuration.nix
     ../../modules/canon-mf240
     ./workaround.nix
@@ -20,10 +14,6 @@ in
   vital.distributed-build.sshKey = "/root/.k/nixbuilder";
 
   users.users.breakds.openssh.authorizedKeys.keyFiles = [ ../../data/keys/homelab_malenia_pq.pub ];
-
-  users.users.breakds.openssh.authorizedKeys.keys = [
-    ''restrict,command="${lib.getExe chromeRelay}" ${lib.trim (builtins.readFile ../../data/keys/personal_claw_chrome.pub)}''
-  ];
 
   hardware.graphics.enable32Bit = false;
 

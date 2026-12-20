@@ -1,6 +1,6 @@
 ---
 name: browser-cdp
-description: Drive Chrome over CDP when Break gives a debugging URL or port, asks you to use his browser on claw, or wants to share a tab. Open, read and interact with your own tab using cdp.
+description: Drive Chrome over CDP when Break gives a debugging URL or port, asks you to use his laptop Chrome on claw or grapple, or wants to share a tab. Open, read and interact with your own tab using cdp.
 ---
 
 # Drive a Chrome tab
@@ -8,19 +8,18 @@ description: Drive Chrome over CDP when Break gives a debugging URL or port, ask
 Use the reachable HTTP debugging URL Break gives you as `url`. The client also
 accepts a browser WebSocket URL ending in `/devtools/browser/<id>`.
 
-For a browser on claw, run `laptop-chrome` in a separate shell. The helper
-uses the key configured for the box.
+For Break’s laptop Chrome, run the matching command in a separate shell:
 
-- If Break gives a debugging port, run `laptop-chrome claw --port 9555`
-  (substitute his port). Use this same command for a 9555-only key and
-  Break’s hand-started Chrome on that port.
-- If Break gives no port, run `laptop-chrome claw` for the managed browser.
-  If the helper reports a 9555-only grant, ask Break to start Chrome on
-  port 9555, then use the explicit-port command above.
+| Browser | Command |
+|---|---|
+| Break’s hand-started Chrome on claw, port 9555 | `laptop-chrome claw --port 9555` |
+| Managed Chrome on claw | `laptop-chrome claw` |
+| Managed Chrome on grapple | `laptop-chrome grapple` |
 
-Use the verified local HTTP URL it prints as `url`. Keep the helper running
-while attached. It handles the connection for both key scopes, including
-the forced Chrome relay in the browser-only scope.
+The managed commands start or reuse the laptop’s dedicated Chrome service.
+The laptop needs to be awake with Break signed into the desktop. Use the
+verified local HTTP URL the helper prints as `url`. Keep the helper running
+while attached. If the tunnel drops, run it again and reconnect to your tab.
 
 ## Work in your own tab
 
