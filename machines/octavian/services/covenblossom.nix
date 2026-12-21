@@ -71,6 +71,25 @@ in {
     };
   };
 
+  age.secrets.covenblossom-discord.file = ../../../secrets/covenblossom-discord.age;
+  systemd.services.covenblossom-notify = {
+    description = "Send Discord alerts for new Coven Blossom inquiries";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "covenblossom-intake.service" "network-online.target" ];
+    wants = [ "covenblossom-intake.service" "network-online.target" ];
+    environment.INQUIRY_DB = database;
+    serviceConfig = service // {
+      ExecStart = "${covenblossom}/bin/covenblossom-notify";
+      LoadCredential = [ "discord-webhook:${config.age.secrets.covenblossom-discord.path}" ];
+      # Only the delivery checkpoint needs write access.
+      StateDirectory = "covenblossom-notify";
+      ReadOnlyPaths = [ "/var/lib/covenblossom" ];
+      RestartSec = "30s";
+      RestrictAddressFamilies = [ "AF_UNIX" "AF_INET" "AF_INET6" ];
+      UMask = "0077";
+    };
+  };
+
   security.acme.certs.${adminDomain} = {
     dnsProvider = "cloudflare";
     group = config.services.nginx.group;

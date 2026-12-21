@@ -8,6 +8,7 @@ let
   octavianPq = builtins.readFile ../data/keys/octavian_host_age_pq.pub;
   maleniaPq = builtins.readFile ../data/keys/malenia_host_age_pq.pub;
 in {
+  "covenblossom-discord.age".publicKeys = [ breakdsPq octavianPq ];
   "frigate-camera-passwords.age".publicKeys = [ breakdsMalenia octavian ];
   "kanidm-oauth-grafana.age".publicKeys = [ breakdsPq octavianPq ];
   "kanidm-oauth-sftpgo.age".publicKeys = [ breakdsPq octavianPq ];
