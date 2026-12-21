@@ -825,11 +825,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1780670667,
-        "narHash": "sha256-3btvj5uZH2PID53Yrneb59E7bluNZ3hFURoQ1ux0jpI=",
+        "lastModified": 1797872192,
+        "narHash": "sha256-9Lc6/V3wwFjjlAiNDQ31BDVyIhYByvXBmP38mYGgqcQ=",
         "owner": "breakds",
         "repo": "tiny-share",
-        "rev": "3a60eea09964179e51a28a0515bd1f3f0a7fd687",
+        "rev": "ea3d0bc7427f55d05a2783b94d9b1be03926c79f",
         "type": "github"
       },
       "original": {
