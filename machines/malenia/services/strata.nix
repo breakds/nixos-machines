@@ -48,6 +48,16 @@ let
       "--kv" "int8" "--kv-resident" "32768" "--max-context" (toString context)
       "--spec" "2"
     ];
+    # The picture reader starts with the first picture and stops when idle;
+    # meanwhile the expert cache lends it GPU memory.
+    vram_elastic = true;
+    vision = {
+      exe = "${strata}/bin/strata-vision";
+      mmproj = "${weights}/mmproj.gguf";
+      model = "${weights}/trunk.gguf";
+      gpu = true;
+      elastic = true;
+    };
     qwen4_mtp = toString draft;
     qwen4_mtp_mode = "on";
     qwen4_mtp_spec = 3;

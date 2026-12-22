@@ -11,6 +11,10 @@ let
     url = "${repo}/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf";
     sha256 = "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4";
   };
+  mmproj = fetchurl {
+    url = "${repo}/mmproj-F16.gguf";
+    sha256 = "3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6";
+  };
   control = "${strata}/share/strata";
 in runCommand "qwen4-35b-a3b-ud-iq4-xs" {
   nativeBuildInputs = [ strata.python ];
@@ -20,6 +24,7 @@ in runCommand "qwen4-35b-a3b-ud-iq4-xs" {
   python ${control}/tools/iq_pack.py --gguf "$out/trunk.gguf" --out "$out/pack" --compat-bf16
   PYTHONPATH=${control} python -c 'import sys; from strata_control.qwen4_family import write_uniform_profile; write_uniform_profile(sys.argv[1])' "$out/profile.bin"
   ln -s ${ple} "$out/ple.gguf"
+  ln -s ${mmproj} "$out/mmproj.gguf"
   test -s "$out/pack/tokenizer/vocab.json"
   test -s "$out/pack/tokenizer/chat_template.jinja"
 ''

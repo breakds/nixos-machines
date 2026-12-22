@@ -23,7 +23,7 @@ in stdenv.mkDerivation {
   autoPatchelfIgnoreMissingDeps = [ "libcuda.so.1" ];
   installPhase = ''
     mkdir -p $out/{bin,lib/strata,share/strata}
-    tar xf ${engine} -C $out/bin strata
+    tar xf ${engine} -C $out/bin strata strata-vision
     tar xf ${engine} -C $out/lib/strata --wildcards 'lib*.so*'
     tar xf ${engine} -C $out/share/strata licenses
     tar xf ${control} -C $out/share/strata serve tools strata_control data third_party VERSION
