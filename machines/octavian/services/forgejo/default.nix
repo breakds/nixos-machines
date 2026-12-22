@@ -59,6 +59,12 @@ in {
       session = {
         COOKIE_SECURE = true;
       };
+
+      # Off until Forgejo fixes the Actions exploit Codeberg reported on
+      # 2026-12-22. No runner is set up here anyway.
+      actions = {
+        ENABLED = false;
+      };
     };
   };
 
