@@ -26,6 +26,7 @@ in {
       self.nixosModules.sunshine
       self.nixosModules.arduino
       self.nixosModules.maker      
+      inputs.dccc.nixosModules.laptop
 
       # Development Assistants
       self.nixosModules.coding-agent
