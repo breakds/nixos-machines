@@ -1,5 +1,5 @@
 diff --git a/tui/src/onboarding/onboarding_screen.rs b/tui/src/onboarding/onboarding_screen.rs
-index 0c2bbf8..3f62e49 100644
+index e240294..81baf82 100644
 --- a/tui/src/onboarding/onboarding_screen.rs
 +++ b/tui/src/onboarding/onboarding_screen.rs
 @@ -302,12 +302,18 @@ impl OnboardingScreen {
@@ -44,7 +44,7 @@ index 0c2bbf8..3f62e49 100644
  
      let folder_connection = match (
          &app_server_request_handle,
-@@ -800,7 +808,7 @@ async fn run_onboarding_screen_inner(
+@@ -801,7 +809,7 @@ async fn run_onboarding_screen_inner(
                              } else {
                                  onboarding_screen.handle_key_event(key_event);
                              }
@@ -53,7 +53,7 @@ index 0c2bbf8..3f62e49 100644
                                  tui_events.dialog_status.clear();
                              }
                              if !directory_trust_persisted {
-@@ -965,7 +973,7 @@ fn discard_pending_input_on_trust_step_transition(
+@@ -966,7 +974,7 @@ fn discard_pending_input_on_trust_step_transition(
      trust_step_was_active: &mut bool,
      render_and_discard: impl FnOnce(&OnboardingScreen) -> Result<()>,
  ) -> Result<()> {
@@ -62,7 +62,7 @@ index 0c2bbf8..3f62e49 100644
      if trust_step_is_active && !*trust_step_was_active {
          render_and_discard(onboarding_screen)?;
      }
-@@ -1159,7 +1167,7 @@ mod tests {
+@@ -1160,7 +1168,7 @@ mod tests {
              onboarding_screen.handle_key_event(key);
          }
  
@@ -71,7 +71,7 @@ index 0c2bbf8..3f62e49 100644
          let Step::TrustDirectory(widget) = &onboarding_screen.steps[0] else {
              panic!("trust step should remain present");
          };
-@@ -1255,5 +1263,10 @@ mod tests {
+@@ -1256,5 +1264,10 @@ mod tests {
                  .as_deref()
                  .is_some_and(|error| error.contains("app server unavailable"))
          );

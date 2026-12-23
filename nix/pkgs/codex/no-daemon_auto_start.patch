@@ -1,9 +1,9 @@
 diff --git a/features/src/lib.rs b/features/src/lib.rs
-index 253164a..2fba205 100644
+index 3c4a1f4..4b71d6b 100644
 --- a/features/src/lib.rs
 +++ b/features/src/lib.rs
-@@ -1139,7 +1139,7 @@ pub const FEATURES: &[FeatureSpec] = &[
-         id: Feature::DaemonAutoStart,
+@@ -1298,7 +1298,7 @@ pub const FEATURES: &[FeatureSpec] = &[
+         audience: Audience::General,
          key: "daemon_auto_start",
          stage: Stage::Stable,
 -        default_enabled: true,
