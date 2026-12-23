@@ -17,17 +17,6 @@
 
   hardware.graphics.enable32Bit = false;
 
-  # Lets Break by voice, and agents in text, use this laptop through dccc
-  # (homelab T203). It clicks only while Break has switched that on, on its bar.
-  services.dccc-laptop = {
-    enable = true;
-    user = "breakds";
-    url = "https://dccc.breakds.net";
-    # Qwen4 on malenia. The pictures of the screen go there and nowhere else.
-    model.url = "http://10.77.1.185:11081/v1/chat/completions";
-    model.name = "qwen4-35b-a3b-ud-iq4_xs";
-  };
-
   boot.loader.systemd-boot.enable = false;
   boot.lanzaboote = {
     enable = true;
