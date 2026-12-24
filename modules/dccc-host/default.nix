@@ -58,6 +58,13 @@ in {
           issuer = "https://${registry.kanidm.domain}/oauth2/openid/dccc-secret";
           clientId = "dccc-secret";
         };
+        # Each host's /var/lib/dccc-teleport/key.pub; a host accepts the
+        # others', only to receive the broker's state.
+        teleportKeys = lib.attrValues (
+          builtins.removeAttrs {
+            malenia = builtins.readFile ../../data/keys/dccc_teleport_malenia.pub;
+          } [ config.networking.hostName ]
+        );
       };
 
       # Read a reply aloud with octavian's speech server (T117, T118):
