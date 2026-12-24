@@ -15,6 +15,15 @@
 
   users.users.breakds.openssh.authorizedKeys.keyFiles = [ ../../data/keys/homelab_malenia_pq.pub ];
 
+  # dccc while malenia is down: true for a trip, then false again; the trip
+  # itself is `dccc teleport` (modules/dccc-host, homelab T209).
+  vital.dccc = {
+    enable = false;
+    domain = "dccc.claw.breakds.net";
+  };
+  # Made by hand once (T209), for the secrets dccc reads.
+  age.identityPaths = [ "/var/lib/age/host-pq.key" ];
+
   hardware.graphics.enable32Bit = false;
 
   boot.loader.systemd-boot.enable = false;

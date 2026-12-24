@@ -23,7 +23,8 @@ in {
       # Development Assistants
       self.nixosModules.coding-agent
       inputs.shepherd.nixosModules.malenia-fleet
-      inputs.dccc.nixosModules.malenia
+      inputs.dccc.nixosModules.default
+      self.nixosModules.dccc-host
       inputs.glovebox.nixosModules.deploy-malenia
     ];
   };

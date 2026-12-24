@@ -27,6 +27,9 @@ in {
       self.nixosModules.arduino
       self.nixosModules.maker      
       inputs.dccc.nixosModules.laptop
+      inputs.dccc.nixosModules.default
+      inputs.agenix.nixosModules.default
+      self.nixosModules.dccc-host
 
       # Development Assistants
       self.nixosModules.coding-agent

@@ -7,6 +7,7 @@ let
   breakdsPq = builtins.readFile ../data/keys/agenix_breakds_malenia.pub;
   octavianPq = builtins.readFile ../data/keys/octavian_host_age_pq.pub;
   maleniaPq = builtins.readFile ../data/keys/malenia_host_age_pq.pub;
+  clawPq = builtins.readFile ../data/keys/claw_host_age_pq.pub;
 in {
   "covenblossom-discord.age".publicKeys = [ breakdsPq octavianPq ];
   "frigate-camera-passwords.age".publicKeys = [ breakdsMalenia octavian ];
@@ -22,20 +23,20 @@ in {
   "grafana-secret-key.age".publicKeys = [ breakdsMalenia octavian ];
   # CF_DNS_API_TOKEN=..., for ACME DNS challenges: a token with DNS edit and
   # zone read on breakds.net only.
-  "cloudflare-env.age".publicKeys = [ breakdsPq octavianPq maleniaPq ];
+  "cloudflare-env.age".publicKeys = [ breakdsPq octavianPq maleniaPq clawPq ];
   # The Index 01 ring's webhook signing secret, as entered in the Pebble app.
-  "dccc-decree-secret.age".publicKeys = [ breakdsPq maleniaPq ];
+  "dccc-decree-secret.age".publicKeys = [ breakdsPq maleniaPq clawPq ];
   # Native API key shared by the Voice board and the dccc channel.
-  "dccc-ha-voice.age".publicKeys = [ breakdsPq maleniaPq ];
+  "dccc-ha-voice.age".publicKeys = [ breakdsPq maleniaPq clawPq ];
   # psynk-mail's Gmail key: Google's authorized_user JSON (OAuth client
   # dccc-channels in project dccc-channels) for breakds@psynk.ai.
-  "dccc-psynk-gmail.age".publicKeys = [ breakdsPq maleniaPq ];
+  "dccc-psynk-gmail.age".publicKeys = [ breakdsPq maleniaPq clawPq ];
   # personal-mail's Gmail key: Google's authorized_user JSON (OAuth client
   # dccc-channels in breakds@gmail.com's project dccc-channels-516917).
-  "dccc-personal-gmail.age".publicKeys = [ breakdsPq maleniaPq ];
+  "dccc-personal-gmail.age".publicKeys = [ breakdsPq maleniaPq clawPq ];
   # psynk-chat's Google Chat key: Google's authorized_user JSON (OAuth client
   # dccc-chat in project dccc-channels) for breakds@psynk.ai, with the scopes
   # chat.messages, chat.spaces.readonly, and chat.spaces.create; no Cloud scope,
   # which psynk.ai makes reauthenticate every 16 h (T138).
-  "dccc-psynk-chat.age".publicKeys = [ breakdsPq maleniaPq ];
+  "dccc-psynk-chat.age".publicKeys = [ breakdsPq maleniaPq clawPq ];
 }

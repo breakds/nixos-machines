@@ -85,9 +85,11 @@ in {
       systems.oauth2.dccc-secret = {
         displayName = "dccc Secret grants";
         public = true;
-        # The host broker's review, and those of the boxes' brokers.
+        # The host broker's review, and those of the boxes' brokers; on claw
+        # while dccc is teleported there (T209), the host broker's.
         originUrl = [
           "https://dccc.breakds.net/api/secret/callback"
+          "https://dccc.claw.breakds.net/api/secret/callback"
           "https://dccc.breakds.net/api/secret/box/personal/callback"
           "https://dccc.breakds.net/api/secret/box/lets-psynk/callback"
         ];

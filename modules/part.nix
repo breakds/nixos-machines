@@ -8,6 +8,7 @@
   flake.nixosModules = {
     vital-base = import ./vital-base;
     vllm = import ./vllm;
+    dccc-host = import ./dccc-host;
 
     base-overlays = { config, lib, ... }: {
       config.nixpkgs.overlays = [
