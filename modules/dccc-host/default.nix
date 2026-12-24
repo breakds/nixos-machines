@@ -63,6 +63,7 @@ in {
         teleportKeys = lib.attrValues (
           builtins.removeAttrs {
             malenia = builtins.readFile ../../data/keys/dccc_teleport_malenia.pub;
+            claw = builtins.readFile ../../data/keys/dccc_teleport_claw.pub;
           } [ config.networking.hostName ]
         );
       };
