@@ -18,7 +18,7 @@
   # dccc while malenia is down: true for a trip, then false again; the trip
   # itself is `dccc teleport` (modules/dccc-host, homelab T209).
   vital.dccc = {
-    enable = false;
+    enable = true; # for T208, from 2026-12-24
     domain = "dccc.claw.breakds.net";
   };
   # Made by hand once (T209), for the secrets dccc reads.
