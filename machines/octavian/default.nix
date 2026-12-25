@@ -14,6 +14,7 @@
     # Other modules
     ./services/web-services.nix
     ./services/monitor
+    ./services/orbekk.nix
     ./services/hydra.nix
     ./services/immich
     ./services/media.nix
@@ -205,15 +206,6 @@
 
       # TODO(breakds): Make this per virtual host.
       clientMaxBodySize = "1000m";
-    };
-
-    services.borgbackup = {
-      repos.orbekk = {
-        authorizedKeys = [
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKtA1xBORJKbH5roaYL2hmNraTCj0xYU4jEtvX8P6rAd root@dragon"
-        ];
-        path = "/var/lib/borgbackup/orbekk";
-      };
     };
 
     services.zfs = {
