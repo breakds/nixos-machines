@@ -1,0 +1,98 @@
+From 2eccc302ddc899c8cabcc7df8d03ee929c19200e Mon Sep 17 00:00:00 2001
+From: Diego Francio <dfrancio@gmail.com>
+Date: Wed, 16 Dec 2026 18:44:19 -0300
+Subject: Bluetooth: Add HCI_QUIRK_BROKEN_LL_PRIVACY
+
+Some controllers report LL Privacy support in their LE features, but
+their firmware crashes, or does not resolve addresses, once the
+resolving list is programmed.
+
+Add a quirk that makes ll_privacy_capable() return false for these
+controllers, so that the resolving list and the related commands are
+never used, mirroring what le_coded_capable() does for
+HCI_QUIRK_BROKEN_LE_CODED.
+
+The resolving list read and clear commands and the RPA timeout command
+sent during controller init are now also gated on ll_privacy_capable(),
+so a controller with this quirk does not receive them either. This also
+skips them on controllers that support these commands but do not report
+the LL Privacy feature. Address resolution is never enabled on those
+controllers, so the commands had no effect there.
+
+Fixes: e209e5ccc5ac ("Bluetooth: MGMT: Mark LL Privacy as stable")
+Cc: stable@vger.kernel.org # 6.14+
+Signed-off-by: Diego Francio <dfrancio@gmail.com>
+Signed-off-by: Luiz Augusto von Dentz <luiz.von.dentz@intel.com>
+---
+ include/net/bluetooth/hci.h      | 8 ++++++++
+ include/net/bluetooth/hci_core.h | 3 ++-
+ net/bluetooth/hci_sync.c         | 6 +++---
+ 3 files changed, 13 insertions(+), 4 deletions(-)
+
+diff --git a/include/net/bluetooth/hci.h b/include/net/bluetooth/hci.h
+index 50ba26f77b344..a189f264ddfeb 100644
+--- a/include/net/bluetooth/hci.h
++++ b/include/net/bluetooth/hci.h
+@@ -392,6 +392,14 @@ enum {
+ 	 */
+ 	HCI_QUIRK_BROKEN_READ_PAGE_SCAN_TYPE,
+ 
++	/*
++	 * When this quirk is set, ll_privacy_capable() returns false even if the
++	 * controller reports LL Privacy support. Use it for controllers whose
++	 * firmware crashes, or does not resolve addresses, once the resolving
++	 * list is programmed.
++	 */
++	HCI_QUIRK_BROKEN_LL_PRIVACY,
++
+ 	__HCI_NUM_QUIRKS,
+ };
+ 
+diff --git a/include/net/bluetooth/hci_core.h b/include/net/bluetooth/hci_core.h
+index 41070da037481..c3acafaaeb7f7 100644
+--- a/include/net/bluetooth/hci_core.h
++++ b/include/net/bluetooth/hci_core.h
+@@ -2113,7 +2113,8 @@ void hci_conn_del_sysfs(struct hci_conn *conn);
+ #define scan_coded(dev) (((dev)->le_tx_def_phys & HCI_LE_SET_PHY_CODED) || \
+ 			 ((dev)->le_rx_def_phys & HCI_LE_SET_PHY_CODED))
+ 
+-#define ll_privacy_capable(dev) ((dev)->le_features[0] & HCI_LE_LL_PRIVACY)
++#define ll_privacy_capable(dev) (((dev)->le_features[0] & HCI_LE_LL_PRIVACY) && \
++				 !hci_test_quirk((dev), HCI_QUIRK_BROKEN_LL_PRIVACY))
+ #define ll_privacy_enabled(dev) (le_enabled(dev) && ll_privacy_capable(dev))
+ 
+ #define privacy_mode_capable(dev) (ll_privacy_capable(dev) && \
+diff --git a/net/bluetooth/hci_sync.c b/net/bluetooth/hci_sync.c
+index 39db36bdf00ca..1213df28abd80 100644
+--- a/net/bluetooth/hci_sync.c
++++ b/net/bluetooth/hci_sync.c
+@@ -5084,7 +5084,7 @@ static int hci_le_read_accept_list_size_sync(struct hci_dev *hdev)
+ /* Read LE Resolving List Size */
+ static int hci_le_read_resolv_list_size_sync(struct hci_dev *hdev)
+ {
+-	if (!(hdev->commands[34] & 0x40))
++	if (!ll_privacy_capable(hdev) || !(hdev->commands[34] & 0x40))
+ 		return 0;
+ 
+ 	return __hci_cmd_sync_status(hdev, HCI_OP_LE_READ_RESOLV_LIST_SIZE,
+@@ -5094,7 +5094,7 @@ static int hci_le_read_resolv_list_size_sync(struct hci_dev *hdev)
+ /* Clear LE Resolving List */
+ static int hci_le_clear_resolv_list_sync(struct hci_dev *hdev)
+ {
+-	if (!(hdev->commands[34] & 0x20))
++	if (!ll_privacy_capable(hdev) || !(hdev->commands[34] & 0x20))
+ 		return 0;
+ 
+ 	return __hci_cmd_sync_status(hdev, HCI_OP_LE_CLEAR_RESOLV_LIST, 0, NULL,
+@@ -5106,7 +5106,7 @@ static int hci_le_set_rpa_timeout_sync(struct hci_dev *hdev)
+ {
+ 	__le16 timeout = cpu_to_le16(hdev->rpa_timeout);
+ 
+-	if (!(hdev->commands[35] & 0x04) ||
++	if (!ll_privacy_capable(hdev) || !(hdev->commands[35] & 0x04) ||
+ 	    hci_test_quirk(hdev, HCI_QUIRK_BROKEN_SET_RPA_TIMEOUT))
+ 		return 0;
+ 
+-- 
+cgit 1.3.1-korg
+

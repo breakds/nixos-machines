@@ -1,0 +1,35 @@
+Local patch for the Intel AX210 Bluetooth controller 8087:0032 only (T175).
+Apply after bluetooth-next 2eccc302ddc899c8cabcc7df8d03ee929c19200e.
+Based on Diego Francio's 3295cd768b6c6885dca35ec0a0f947385a129e9a
+for 8087:0aaa. The AX210 choice is local and unverified.
+
+--- a/drivers/bluetooth/btusb_main.c
++++ b/drivers/bluetooth/btusb_main.c
+@@ -71,6 +71,7 @@
+ #define BTUSB_ACTIONS_SEMI		BIT(27)
+ #define BTUSB_BARROT			BIT(28)
+ #define BTUSB_QUALCOMM			BIT(30)
++#define BTUSB_BROKEN_LL_PRIVACY		BIT(31)
+ 
+ static const struct usb_device_id btusb_table[] = {
+ 	/*
+@@ -497,7 +498,8 @@
+ 	{ USB_DEVICE(0x8087, 0x0025), .driver_info = BTUSB_INTEL_COMBINED },
+ 	{ USB_DEVICE(0x8087, 0x0026), .driver_info = BTUSB_INTEL_COMBINED },
+ 	{ USB_DEVICE(0x8087, 0x0029), .driver_info = BTUSB_INTEL_COMBINED },
+-	{ USB_DEVICE(0x8087, 0x0032), .driver_info = BTUSB_INTEL_COMBINED },
++	{ USB_DEVICE(0x8087, 0x0032), .driver_info = BTUSB_INTEL_COMBINED |
++						     BTUSB_BROKEN_LL_PRIVACY },
+ 	{ USB_DEVICE(0x8087, 0x0033), .driver_info = BTUSB_INTEL_COMBINED },
+ 	{ USB_DEVICE(0x8087, 0x0035), .driver_info = BTUSB_INTEL_COMBINED },
+ 	{ USB_DEVICE(0x8087, 0x0036), .driver_info = BTUSB_INTEL_COMBINED },
+@@ -4379,6 +4381,9 @@
+ 			btintel_set_flag(hdev, INTEL_BROKEN_SHUTDOWN_LED);
+ 	}
+ 
++	if (id->driver_info & BTUSB_BROKEN_LL_PRIVACY)
++		hci_set_quirk(hdev, HCI_QUIRK_BROKEN_LL_PRIVACY);
++
+ 	if (id->driver_info & BTUSB_MARVELL)
+ 		hdev->set_bdaddr = btusb_set_bdaddr_marvell;
+ 
