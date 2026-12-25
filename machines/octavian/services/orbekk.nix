@@ -51,7 +51,7 @@ in
     after = [ peerUnit ];
     requisite = [ peerUnit ];
     wantedBy = [ peerUnit ];
-    path = [ pkgs.glibc.bin pkgs.iproute2 pkgs.wireguard-tools pkgs.gawk ];
+    path = [ pkgs.getent pkgs.iproute2 pkgs.wireguard-tools pkgs.gawk ];
     serviceConfig.Type = "oneshot";
     script = ''
       address=$(getent ahostsv4 vpn.orbekk.com | awk 'NR == 1 {print $1}')
@@ -62,7 +62,7 @@ in
   };
   systemd.timers.orbekk-endpoint = {
     wantedBy = [ "timers.target" ];
-    timerConfig.OnBootSec = "5min";
+    timerConfig.OnActiveSec = "15s";
     timerConfig.OnUnitActiveSec = "5min";
   };
 
