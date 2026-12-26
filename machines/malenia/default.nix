@@ -18,6 +18,7 @@
 
   config = {
     vital.mainUser = "breakds";
+    vital.coding-agent.enabledAgents = [ "pi" "codex" "claude" "antigravity" ];
 
     users.users."breakds" = {
       openssh.authorizedKeys.keyFiles = [

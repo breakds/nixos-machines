@@ -6,7 +6,7 @@ let
 
 in {
   options.vital.coding-agent.enabledAgents = lib.mkOption {
-    type = lib.types.listOf (lib.types.enum [ "pi" "codex" "claude" ]);
+    type = lib.types.listOf (lib.types.enum [ "pi" "codex" "claude" "antigravity" ]);
     default = [ "pi" "codex" "claude" ];
     description = "Coding agents to install and configure.";
   };
@@ -20,12 +20,14 @@ in {
     environment.systemPackages =
       lib.optionals (builtins.elem "claude" agents) [ pkgs.claude-code-bin ]
       ++ lib.optionals (builtins.elem "codex" agents) [ pkgs.codex ]
+      ++ lib.optionals (builtins.elem "antigravity" agents) [ pkgs.antigravity-cli ]
       ++ lib.optionals enableShepherd [ pkgs.shepherd ]
       ++ lib.optionals (builtins.elem "pi" agents) [ pkgs.pi-coding-agent ];
 
     programs.skillful = {
       user = "breakds";
-      enabledAgents = lib.mkDefault agents;
+      # skillful does not support Antigravity.
+      enabledAgents = lib.mkDefault (lib.remove "antigravity" agents);
       skills = [ "nix-scaffolding" ]
         ++ lib.optional enableShepherd "shepherd-submit"
         ++ [ "grill-with-docs" ];

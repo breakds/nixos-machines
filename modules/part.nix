@@ -46,6 +46,7 @@
           # Packaged here to follow upstream releases faster than nixpkgs.
           claude-code-bin = unstable.callPackage ../nix/pkgs/claude-code-bin/package.nix { };
           codex = unstable.callPackage ../nix/pkgs/codex/package.nix { };
+          antigravity-cli = unstable.callPackage ../nix/pkgs/antigravity-cli/package.nix { };
           # nix-serve imports Nix::Config and Nix::Manifest, removed in Nix 2.35.
           nix-serve = prev.nix-serve.override { nix = final.nixVersions.nix_2_34; };
           home-assistant-custom-components = unstable.home-assistant-custom-components // {
