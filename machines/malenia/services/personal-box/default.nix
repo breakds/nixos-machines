@@ -131,6 +131,8 @@ in {
 
     environment.systemPackages = with pkgs; [
       pi-coding-agent
+      # Break logs in to agy once inside the box (T218).
+      antigravity-cli
       git
       gh
       forgejo-cli

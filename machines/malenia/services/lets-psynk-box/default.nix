@@ -80,8 +80,9 @@ in {
       nix.settings.experimental-features = [ "nix-command" "flakes" ];
       programs.direnv.enable = true;
 
-      # Claude, Codex, and pi, with Break's global AGENTS.md. Break logs in to
-      # Claude and Codex once inside the box.
+      # Claude, Codex, pi, and Antigravity, with Break's global AGENTS.md.
+      # Break logs in to Claude, Codex, and agy once inside the box (T218).
+      vital.coding-agent.enabledAgents = [ "pi" "codex" "claude" "antigravity" ];
       vital.coding-agent.shepherd.enable = false;
       # Break reads a PR through pr-anatomy before he approves it.
       programs.skillful.skills = [ "pr-anatomy" ];
