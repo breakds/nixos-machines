@@ -18,6 +18,16 @@ in {
   services.forgejo = {
     enable = true;
 
+    # Security release, not in the nixpkgs pin yet. Drop this once
+    # pkgs.forgejo-lts is 15.0.15 or later.
+    package = pkgs.callPackage (import "${pkgs.path}/pkgs/by-name/fo/forgejo/generic.nix" {
+      version = "15.0.15";
+      hash = "sha256-LqIFpIjHil5qrglDiIVwnsMCBkNTNU0CqlMtY3GXFWM=";
+      npmDepsHash = "sha256-WEEIcmv844ekkBvoEgKqEtbo310H151nWzzsuu1XT/Q=";
+      vendorHash = "sha256-gJjun9mobdxFGSutuDD9sPPvtIG3OiAmCkltMC2QPWY=";
+      lts = true;
+    }) { };
+
     # Enable git-lfs for large file support
     lfs = {
       enable = true;
@@ -60,8 +70,7 @@ in {
         COOKIE_SECURE = true;
       };
 
-      # Off until Forgejo fixes the Actions exploit Codeberg reported on
-      # 2026-12-22. No runner is set up here anyway.
+      # Break never uses Actions, and they widen the attack surface.
       actions = {
         ENABLED = false;
       };
