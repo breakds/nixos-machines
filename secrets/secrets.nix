@@ -39,4 +39,7 @@ in {
   # chat.messages, chat.spaces.readonly, and chat.spaces.create; no Cloud scope,
   # which psynk.ai makes reauthenticate every 16 h (T138).
   "dccc-psynk-chat.age".publicKeys = [ breakdsPq maleniaPq clawPq ];
+  # dccc-phone's keys as an EnvironmentFile: LIVEKIT_URL, LIVEKIT_API_KEY,
+  # LIVEKIT_API_SECRET, SONIOX_API_KEY, OPENAI_API_KEY (homelab T220).
+  "dccc-phone.age".publicKeys = [ breakdsPq maleniaPq clawPq ];
 }
