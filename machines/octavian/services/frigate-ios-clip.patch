@@ -1,0 +1,153 @@
+--- a/public/locales/en/views/explore.json
++++ b/public/locales/en/views/explore.json
+@@ -177,6 +177,9 @@
+   },
+   "itemMenu": {
+     "downloadVideo": {
++      "preparing": "Preparing video…",
++      "share": "Save or Share…",
++      "error": "Could not prepare video. Try Download Video in Chrome.",
+       "label": "Download video",
+       "aria": "Download video"
+     },
+--- a/src/components/menu/ClipDownloadItem.tsx
++++ b/src/components/menu/ClipDownloadItem.tsx
+@@ -0,0 +1,76 @@
++import { useState } from "react";
++import { isIOS } from "react-device-detect";
++import { useTranslation } from "react-i18next";
++import { toast } from "sonner";
++import { ContextMenuItem } from "@/components/ui/context-menu";
++import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
++import { isPWA } from "@/utils/isPWA";
++
++type Props = {
++  href: string;
++  download?: string;
++  isContextMenu?: boolean;
++};
++
++export default function ClipDownloadItem({
++  href,
++  download,
++  isContextMenu,
++}: Props) {
++  const { t } = useTranslation("views/explore");
++  const MenuItem = isContextMenu ? ContextMenuItem : DropdownMenuItem;
++  const [clip, setClip] = useState<File | "loading">();
++
++  if (!isIOS || !isPWA || !navigator.canShare || !navigator.share) {
++    return (
++      <MenuItem asChild>
++        <a href={href} download={download ?? true}>
++          {t("itemMenu.downloadVideo.label")}
++        </a>
++      </MenuItem>
++    );
++  }
++
++  // Keep the menu open while fetching. The next tap gives WebKit a fresh
++  // user activation even if the download took several seconds.
++  async function select(event: Event) {
++    event.preventDefault();
++    if (clip === "loading") return;
++
++    try {
++      if (clip) {
++        await navigator.share({ files: [clip] });
++        setClip(undefined);
++        return;
++      }
++      setClip("loading");
++      const response = await fetch(href);
++      if (!response.ok) throw new Error(response.statusText);
++      const blob = await response.blob();
++      if (!blob.size || blob.type !== "video/mp4") {
++        throw new Error("Invalid clip");
++      }
++      const file = new File([blob], download ?? "clip.mp4", {
++        type: blob.type,
++      });
++      if (!navigator.canShare({ files: [file] })) {
++        throw new Error("Unsupported clip");
++      }
++      setClip(file);
++    } catch (error) {
++      if (clip && error instanceof Error && error.name === "AbortError") return;
++      setClip(undefined);
++      toast.error(t("itemMenu.downloadVideo.error"));
++    }
++  }
++
++  return (
++    <MenuItem onSelect={select} disabled={clip === "loading"}>
++      {clip === "loading"
++        ? t("itemMenu.downloadVideo.preparing")
++        : clip
++          ? t("itemMenu.downloadVideo.share")
++          : t("itemMenu.downloadVideo.label")}
++    </MenuItem>
++  );
++}
+--- a/src/components/menu/SearchResultActions.tsx
++++ b/src/components/menu/SearchResultActions.tsx
+@@ -3,6 +3,7 @@
+ import { REVIEW_PADDING } from "@/types/review";
+ import { FrigateConfig } from "@/types/frigateConfig";
+ import { baseUrl } from "@/api/baseUrl";
++import ClipDownloadItem from "@/components/menu/ClipDownloadItem";
+ import { toast } from "sonner";
+ import axios from "axios";
+ import { FiMoreVertical } from "react-icons/fi";
+@@ -153,15 +154,11 @@
+   const menuItems = (
+     <>
+       {searchResult.has_clip && (
+-        <MenuItem aria-label={t("itemMenu.downloadVideo.aria")}>
+-          <a
+-            className="flex items-center"
+-            href={`${baseUrl}api/events/${searchResult.id}/clip.mp4`}
+-            download={`${searchResult.camera}_${searchResult.label}.mp4`}
+-          >
+-            <span>{t("itemMenu.downloadVideo.label")}</span>
+-          </a>
+-        </MenuItem>
++        <ClipDownloadItem
++          href={`${baseUrl}api/events/${searchResult.id}/clip.mp4`}
++          download={`${searchResult.camera}_${searchResult.label}.mp4`}
++          isContextMenu={isContextMenu}
++        />
+       )}
+       {searchResult.has_snapshot && (
+         <MenuItem aria-label={t("itemMenu.downloadSnapshot.aria")}>
+--- a/src/components/overlay/detail/DetailActionsMenu.tsx
++++ b/src/components/overlay/detail/DetailActionsMenu.tsx
+@@ -3,6 +3,7 @@
+ import { toast } from "sonner";
+ import { Event } from "@/types/event";
+ import { baseUrl } from "@/api/baseUrl";
++import ClipDownloadItem from "@/components/menu/ClipDownloadItem";
+ import { ReviewSegment, REVIEW_PADDING } from "@/types/review";
+ import useSWR from "swr";
+ import { useNavigate } from "react-router-dom";
+@@ -170,17 +171,9 @@
+             </DropdownMenuItem>
+           )}
+           {search.has_clip && (
+-            <DropdownMenuItem>
+-              <a
+-                className="w-full"
+-                href={`${baseUrl}api/${search.camera}/${clipTimeRange}/clip.mp4`}
+-                download
+-              >
+-                <div className="flex cursor-pointer items-center gap-2">
+-                  <span>{t("itemMenu.downloadVideo.label")}</span>
+-                </div>
+-              </a>
+-            </DropdownMenuItem>
++            <ClipDownloadItem
++              href={`${baseUrl}api/${search.camera}/${clipTimeRange}/clip.mp4`}
++            />
+           )}
+
+           {config?.semantic_search.enabled &&

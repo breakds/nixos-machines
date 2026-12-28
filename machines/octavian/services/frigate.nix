@@ -223,6 +223,12 @@ in {
   };
 
   services.frigate = {
+    # Only the web UI needs a different download action on iOS Home Screen.
+    package = pkgs.frigate // {
+      web = pkgs.frigate.web.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./frigate-ios-clip.patch ];
+      });
+    };
     enable = true;
     hostname = frigateRegistry.domain;
     preCheckConfig = frigateConfigCheckEnvironment;
