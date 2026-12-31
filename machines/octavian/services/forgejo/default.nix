@@ -18,16 +18,6 @@ in {
   services.forgejo = {
     enable = true;
 
-    # Security release, not in the nixpkgs pin yet. Drop this once
-    # pkgs.forgejo-lts is 15.0.15 or later.
-    package = pkgs.callPackage (import "${pkgs.path}/pkgs/by-name/fo/forgejo/generic.nix" {
-      version = "15.0.15";
-      hash = "sha256-LqIFpIjHil5qrglDiIVwnsMCBkNTNU0CqlMtY3GXFWM=";
-      npmDepsHash = "sha256-WEEIcmv844ekkBvoEgKqEtbo310H151nWzzsuu1XT/Q=";
-      vendorHash = "sha256-gJjun9mobdxFGSutuDD9sPPvtIG3OiAmCkltMC2QPWY=";
-      lts = true;
-    }) { };
-
     # Enable git-lfs for large file support
     lfs = {
       enable = true;
