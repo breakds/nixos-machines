@@ -1,6 +1,6 @@
-# WorkingDirectory is the box's /tmp. pg_tmp creates a versioned data directory.
+# Older sessions still use /tmp. pg_tmp creates a versioned data directory.
 shopt -s nullglob
-for cluster in ./ephemeralpg.*; do
+for cluster in /tmp/ephemeralpg.* "${SYSTMP:?}"/ephemeralpg.*; do
   [[ -d "$cluster" && ! -L "$cluster" && -O "$cluster" ]] || continue
 
   # pg_tmp claims a spare by unlinking NEW. Remember it before the scan so
@@ -28,5 +28,5 @@ for cluster in ./ephemeralpg.*; do
     rm -- "$cluster/NEW" || continue
   fi
   rm -r --one-file-system -- "$cluster" || exit 1
-  printf 'Removed %s/%s\n' "$PWD" "${cluster#./}"
+  printf 'Removed %s\n' "$cluster"
 done

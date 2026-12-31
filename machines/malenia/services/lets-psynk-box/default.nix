@@ -10,6 +10,7 @@
 let
   name = "lets-psynk";
   user = config.services.dccc.user;
+  pgTmp = "/var/lib/pg-tmp";
 
   # Its root and the workspaces of its workbenches live on the 4 TB NVMe,
   # which also holds Rust targets of 400 GB and more (Break, 2026-11-28).
@@ -141,6 +142,13 @@ in {
         '';
       };
 
+      # pg_tmp reads SYSTMP, ignoring TMPDIR. Keep test clusters on the
+      # box's NVMe so overlapping runs cannot fill the shared /tmp (T232).
+      environment.sessionVariables.SYSTMP = pgTmp;
+      systemd.tmpfiles.rules = [
+        "d ${pgTmp} 0700 ${user} ${config.users.users.${user}.group} -"
+      ];
+
       systemd.timers.ephemeralpg-cleanup = {
         description = "Check for abandoned pg_tmp clusters";
         wantedBy = [ "timers.target" ];
@@ -152,10 +160,10 @@ in {
       systemd.services.ephemeralpg-cleanup = {
         description = "Remove abandoned pg_tmp clusters";
         path = [ pkgs.findutils pkgs.coreutils ];
+        environment.SYSTMP = pgTmp;
         serviceConfig = {
           Type = "oneshot";
           User = user;
-          WorkingDirectory = "/tmp";
         };
         script = builtins.readFile ./ephemeralpg-cleanup.sh;
       };
