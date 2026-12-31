@@ -1,18 +1,19 @@
 --- a/public/locales/en/views/explore.json
 +++ b/public/locales/en/views/explore.json
-@@ -177,6 +177,9 @@
+@@ -177,6 +177,10 @@
    },
    "itemMenu": {
      "downloadVideo": {
 +      "preparing": "Preparing video…",
 +      "share": "Save or Share…",
-+      "error": "Could not prepare video. Try Download Video in Chrome.",
++      "prepareFailed": "Could not prepare video ({{reason}}). Try Download video again.",
++      "shareFailed": "iOS sharing failed ({{reason}}). Tap Save or Share again and choose Save to Files.",
        "label": "Download video",
        "aria": "Download video"
      },
 --- a/src/components/menu/ClipDownloadItem.tsx
 +++ b/src/components/menu/ClipDownloadItem.tsx
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,90 @@
 +import { useState } from "react";
 +import { isIOS } from "react-device-detect";
 +import { useTranslation } from "react-i18next";
@@ -34,7 +35,8 @@
 +}: Props) {
 +  const { t } = useTranslation("views/explore");
 +  const MenuItem = isContextMenu ? ContextMenuItem : DropdownMenuItem;
-+  const [clip, setClip] = useState<File | "loading">();
++  const [clip, setClip] = useState<File>();
++  const [busy, setBusy] = useState(false);
 +
 +  if (!isIOS || !isPWA || !navigator.canShare || !navigator.share) {
 +    return (
@@ -50,7 +52,8 @@
 +  // user activation even if the download took several seconds.
 +  async function select(event: Event) {
 +    event.preventDefault();
-+    if (clip === "loading") return;
++    if (busy) return;
++    setBusy(true);
 +
 +    try {
 +      if (clip) {
@@ -58,9 +61,8 @@
 +        setClip(undefined);
 +        return;
 +      }
-+      setClip("loading");
 +      const response = await fetch(href);
-+      if (!response.ok) throw new Error(response.statusText);
++      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 +      const blob = await response.blob();
 +      if (!blob.size || blob.type !== "video/mp4") {
 +        throw new Error("Invalid clip");
@@ -73,15 +75,28 @@
 +      }
 +      setClip(file);
 +    } catch (error) {
-+      if (clip && error instanceof Error && error.name === "AbortError") return;
-+      setClip(undefined);
-+      toast.error(t("itemMenu.downloadVideo.error"));
++      if (clip) {
++        const reason = error instanceof Error ? error.name : "Unknown";
++        if (reason === "AbortError") return;
++        // Keep the prepared file so retrying does not fetch the clip again.
++        toast.error(t("itemMenu.downloadVideo.shareFailed", { reason }), {
++          duration: 8000,
++        });
++      } else {
++        toast.error(
++          t("itemMenu.downloadVideo.prepareFailed", {
++            reason: error instanceof Error ? error.message : "Unknown",
++          }),
++        );
++      }
++    } finally {
++      setBusy(false);
 +    }
 +  }
 +
 +  return (
-+    <MenuItem onSelect={select} disabled={clip === "loading"}>
-+      {clip === "loading"
++    <MenuItem onSelect={select} disabled={busy}>
++      {busy && !clip
 +        ? t("itemMenu.downloadVideo.preparing")
 +        : clip
 +          ? t("itemMenu.downloadVideo.share")
