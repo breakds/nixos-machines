@@ -2,7 +2,7 @@
 , autoAddDriverRunpath, python3 }:
 
 let
-  rev = "bb70ebecd4fa0a0413aceaa42922f36b3fe810b7";
+  rev = "09a63c28966a905ba28752d74fd99a7ce970c961";
   pythonPackages = with python3.pkgs; [
     numpy jinja2 markupsafe regex pyyaml tqdm pillow psutil
   ];
@@ -11,13 +11,13 @@ let
   toolkit = cudaPackages.cudatoolkit;
 in cudaPackages.backendStdenv.mkDerivation {
   pname = "basalt-inference";
-  version = "0.8.0";
+  version = "0.12.0";
 
   src = fetchFromGitHub {
     owner = "jesdga95";
     repo = "basalt";
     inherit rev;
-    hash = "sha256-3gClVGppM6rMLjKafJuoxM9eh6tGiPnTrbMK2LQ/ulU=";
+    hash = "sha256-SktTP8svKizvH5j4sjXiAiG0ux7fvUBNgEiZUMunPRg=";
   };
 
   nativeBuildInputs = [ cmake ninja makeWrapper autoAddDriverRunpath ];
